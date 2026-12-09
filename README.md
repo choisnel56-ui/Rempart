@@ -31,7 +31,7 @@ Navigateur web pour Windows, axé sur la vie privée et la sécurité. Il s'appu
 1. Téléchargez `Rempart-Installation-x.y.z.exe` dans la page **Releases** du dépôt.
 2. Vérifiez si vous le souhaitez son empreinte SHA-256, indiquée dans la release :
    ```powershell
-   Get-FileHash .\Rempart-Installation-1.1.1.exe -Algorithm SHA256
+   Get-FileHash .\Rempart-Installation-1.1.2.exe -Algorithm SHA256
    ```
 3. Lancez l'installateur. Il contient sa propre version de .NET : il n'y a rien d'autre à installer. Il n'est pas signé numériquement, donc Windows SmartScreen peut afficher un avertissement.
 
