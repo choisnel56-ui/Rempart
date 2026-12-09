@@ -1,0 +1,63 @@
+# Rempart
+
+Navigateur web pour Windows, axé sur la vie privée et la sécurité. Il s'appuie sur le moteur Chromium de Microsoft Edge (WebView2).
+
+> Capture à ajouter.
+
+## Fonctions
+
+- **Mode HTTPS uniquement** : les pages non chiffrées sont refusées, avec une page d'avertissement.
+- **Blocage des traqueurs et des publicités** : une liste intégrée sert de base. Une liste complète (environ 150 000 domaines, au format « hosts ») peut être téléchargée depuis le menu.
+- **Blocage des publicités YouTube.**
+- **DNS chiffré AdGuard** (DNS-over-HTTPS) : un relais local, qui n'écoute que sur 127.0.0.1, résout les adresses via AdGuard DNS. Ce service bloque aussi publicités, traqueurs et hameçonnage dès le DNS. Le trafic HTTPS n'est jamais déchiffré.
+- **Signal « Ne pas vendre » (GPC)** envoyé aux sites.
+- **Fenêtres surgissantes bloquées**, et SmartScreen actif.
+- **Onglets privés.**
+- **Effacement des données de navigation**, à la fermeture ou à la demande.
+- **Mots de passe** : jamais enregistrés par défaut. Une option permet de les retenir, mais jamais en navigation privée.
+- **Traduction en français** des pages en anglais, via Google Traduction. Le texte à traduire est alors envoyé à Google.
+- **Enregistrement** d'une page en PDF, en page complète (.mhtml) ou en texte (.txt), et copie du lien ou du texte de la page.
+- Outils de développement.
+
+## Prérequis
+
+- Windows 10 ou 11, 64 bits.
+- Le runtime **Microsoft Edge WebView2**, déjà présent sur Windows 11.
+
+## Installation
+
+1. Téléchargez `Rempart-Installation-x.y.z.exe` dans la page **Releases** du dépôt.
+2. Vérifiez si vous le souhaitez son empreinte SHA-256, indiquée dans la release :
+   ```powershell
+   Get-FileHash .\Rempart-Installation-1.1.1.exe -Algorithm SHA256
+   ```
+3. Lancez l'installateur. Il contient sa propre version de .NET : il n'y a rien d'autre à installer. Il n'est pas signé numériquement, donc Windows SmartScreen peut afficher un avertissement.
+
+## Utilisation
+
+Le menu « … » regroupe les options :
+- sécurité : HTTPS uniquement, blocage, DNS chiffré, GPC ;
+- données : effacement, mots de passe ;
+- enregistrement des pages ;
+- mise à jour de la liste de blocage.
+
+## Compiler depuis les sources
+
+Prérequis :
+- le [SDK .NET 10](https://dotnet.microsoft.com/download) ;
+- [Inno Setup 6](https://jrsoftware.org/isinfo.php), pour l'installateur.
+
+```powershell
+# Application seule
+dotnet publish -c Release -r win-x64 --self-contained -o publish
+
+# Application + installateur (résultat dans dist\)
+.\installer\build-installer.ps1
+```
+
+## Technologies
+
+- C# / WPF, .NET 10
+- [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2)
+- DNS-over-HTTPS (RFC 8484) vers [AdGuard DNS](https://adguard-dns.io/)
+- Inno Setup pour l'installateur

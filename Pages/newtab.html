@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action https://duckduckgo.com">
+<title>Nouvel onglet</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: radial-gradient(ellipse at top, #263029 0%, #1E1F24 60%);
+    color: #E8E9ED; font-family: "Segoe UI Variable", "Segoe UI", sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  h1 { font-weight: 600; font-size: 44px; letter-spacing: -1px; margin: 0 0 6px; }
+  h1 span { color: #4CC38A; }
+  p.tag { color: #9A9CA5; margin: 0 0 32px; font-size: 15px; }
+  form { width: min(620px, 86vw); }
+  input {
+    width: 100%; box-sizing: border-box; padding: 14px 22px; font-size: 16px;
+    border-radius: 28px; border: 1px solid #3A3D46; background: #18191D; color: #E8E9ED; outline: none;
+  }
+  input, input:focus {
+    color: #E8E9ED; -webkit-text-fill-color: #E8E9ED; caret-color: #4CC38A;
+  }
+  input:focus { border-color: #4CC38A; }
+  input::placeholder { color: #8A8C95; -webkit-text-fill-color: #8A8C95; }
+  /* La saisie automatique d'Edge impose ses couleurs : on les neutralise. */
+  input:-webkit-autofill, input:-webkit-autofill:focus, input:autofill {
+    -webkit-text-fill-color: #E8E9ED; caret-color: #4CC38A;
+    box-shadow: 0 0 0 1000px #18191D inset; transition: background-color 9999s;
+  }
+  input::selection { background: #4CC38A; color: #10241A; -webkit-text-fill-color: #10241A; }
+  @media (forced-colors: active) {
+    input { forced-color-adjust: none; background: #18191D; color: #E8E9ED; border-color: #4CC38A; }
+  }
+  ul { list-style: none; padding: 0; margin: 40px 0 0; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 720px; }
+  li { background: #2A2C33; border-radius: 16px; padding: 6px 14px; font-size: 13px; color: #C9CBD2; }
+  li::before { content: "✓ "; color: #4CC38A; }
+</style>
+</head>
+<body>
+  <h1><span>◆</span> Rempart</h1>
+  <p class="tag">Navigation privée et protégée</p>
+  <form action="https://duckduckgo.com/" method="get">
+    <input name="q" placeholder="Rechercher avec DuckDuckGo" autocomplete="off" autofocus>
+  </form>
+  <ul>
+    <li>HTTPS uniquement</li>
+    <li>Traqueurs et publicités bloqués</li>
+    <li>Fenêtres surgissantes bloquées</li>
+    <li>SmartScreen</li>
+    <li>Aucun mot de passe enregistré</li>
+    <li>Données effacées à la fermeture</li>
+  </ul>
+</body>
+</html>

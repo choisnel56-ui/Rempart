@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Site non sécurisé</title>
+<style>
+  :root { color-scheme: dark; }
+  body { background: #1E1F24; color: #E8E9ED; font-family: "Segoe UI Variable", "Segoe UI", sans-serif;
+         display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+  main { max-width: 600px; padding: 32px; }
+  h1 { font-size: 26px; font-weight: 600; margin: 0 0 14px; }
+  h1::before { content: "⚠ "; color: #F0645A; }
+  p { color: #C9CBD2; line-height: 1.55; }
+  code { background: #2A2C33; padding: 2px 8px; border-radius: 6px; word-break: break-all; }
+  .actions { margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; }
+  a { display: inline-block; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-size: 14px; }
+  .primary { background: #4CC38A; color: #10241A; font-weight: 600; }
+  .danger { color: #F0645A; border: 1px solid #5A2E2B; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ce site n'offre pas de connexion sécurisée</h1>
+  <p>Rempart a essayé d'ouvrir <code id="url"></code> en HTTPS, sans succès.</p>
+  <p>Sans HTTPS, ce que vous voyez et envoyez sur ce site (mots de passe, formulaires) peut être lu ou modifié par un tiers sur le réseau, par exemple sur un Wi-Fi public.</p>
+  <div class="actions">
+    <a class="primary" id="back" href="#">Retour à l'accueil</a>
+    <a class="danger" id="continue" href="#">Continuer en HTTP (non sécurisé)</a>
+  </div>
+</main>
+<script>
+  const target = new URLSearchParams(location.search).get('url') || '';
+  document.getElementById('url').textContent = target;
+  document.getElementById('back').href = '/newtab.html';
+  const cont = document.getElementById('continue');
+  if (target.startsWith('http://')) cont.href = '/allow-http?url=' + encodeURIComponent(target);
+  else cont.remove();
+</script>
+</body>
+</html>
