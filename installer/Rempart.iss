@@ -2,7 +2,7 @@
 ; Compiler : publier d'abord (voir build-installer.ps1), puis ISCC.exe Rempart.iss
 
 #define AppName "Rempart"
-#define AppVersion "1.1.1"
+#define AppVersion "1.1.2"
 #define AppExe "Rempart.exe"
 #define PublishDir "..\publish"
 
@@ -41,6 +41,8 @@ Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 Name: "desktopicon"; Description: "Créer une icône sur le Bureau"; GroupDescription: "Raccourcis :"
 
 [Files]
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"
+Source: "..\THIRD-PARTY-NOTICES.md"; DestDir: "{app}"; DestName: "THIRD-PARTY-NOTICES.txt"
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]

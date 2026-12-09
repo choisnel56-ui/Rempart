@@ -51,7 +51,7 @@ Prérequis :
 
 ```powershell
 # Application seule
-dotnet publish -c Release -r win-x64 --self-contained -o publish
+dotnet publish -c Release -r win-x64 --self-contained -o publish -p:DebugType=none -p:DebugSymbols=false
 
 # Application + installateur (résultat dans dist\)
 .\installer\build-installer.ps1
