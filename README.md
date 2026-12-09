@@ -2,7 +2,9 @@
 
 Navigateur web pour Windows, axé sur la vie privée et la sécurité. Il s'appuie sur le moteur Chromium de Microsoft Edge (WebView2).
 
-> Capture à ajouter.
+![Rempart](docs/screenshots/rempart.png)
+
+*Les onglets et l'adresse sont masqués sur la capture.*
 
 ## Fonctions
 
