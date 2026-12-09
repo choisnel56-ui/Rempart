@@ -63,3 +63,7 @@ dotnet publish -c Release -r win-x64 --self-contained -o publish
 - [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2)
 - DNS-over-HTTPS (RFC 8484) vers [AdGuard DNS](https://adguard-dns.io/)
 - Inno Setup pour l'installateur
+
+## Licence
+
+Distribué sous licence [MIT](LICENSE) : vous pouvez utiliser, copier, modifier et redistribuer ce code librement, à condition de conserver la mention de copyright et le texte de la licence. Le logiciel est fourni « tel quel », sans garantie.
