@@ -35,6 +35,10 @@ Navigateur web pour Windows, axé sur la vie privée et la sécurité. Il s'appu
    ```
 3. Lancez l'installateur. Il contient sa propre version de .NET : il n'y a rien d'autre à installer. Il n'est pas signé numériquement, donc Windows SmartScreen peut afficher un avertissement.
 
+Au lancement, l'installateur demande s'il faut installer Rempart pour vous seul ou pour tous les utilisateurs :
+
+![Choix du mode d'installation](docs/screenshots/installation/mode.png)
+
 ## Mises à jour
 
 Le bouton de mise à jour, à gauche du bouclier, reste gris quand tout est à jour. Il devient
