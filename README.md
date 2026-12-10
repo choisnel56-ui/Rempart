@@ -1,4 +1,4 @@
-# Rempart
+﻿# Rempart
 
 Navigateur web pour Windows, axé sur la vie privée et la sécurité. Il s'appuie sur le moteur Chromium de Microsoft Edge (WebView2).
 
@@ -31,9 +31,22 @@ Navigateur web pour Windows, axé sur la vie privée et la sécurité. Il s'appu
 1. Téléchargez `Rempart-Installation-x.y.z.exe` dans la page **Releases** du dépôt.
 2. Vérifiez si vous le souhaitez son empreinte SHA-256, indiquée dans la release :
    ```powershell
-   Get-FileHash .\Rempart-Installation-1.1.2.exe -Algorithm SHA256
+   Get-FileHash .\Rempart-Installation-1.2.0.exe -Algorithm SHA256
    ```
 3. Lancez l'installateur. Il contient sa propre version de .NET : il n'y a rien d'autre à installer. Il n'est pas signé numériquement, donc Windows SmartScreen peut afficher un avertissement.
+
+## Mises à jour
+
+Le bouton de mise à jour, à gauche du bouclier, reste gris quand tout est à jour. Il devient
+**orange** (« Mise à jour ») quand il y a quelque chose à installer :
+- une nouvelle version de Rempart publiée dans la page **Releases** ;
+- un nouveau moteur web (WebView2), que Windows a déjà installé : un redémarrage suffit ;
+- la liste de blocage, quand elle a plus d'une semaine.
+
+Un clic installe le tout. Pour une nouvelle version de Rempart, l'installateur est téléchargé et
+son empreinte SHA-256 est comparée à celle publiée par GitHub. Rempart se ferme, s'installe,
+puis se rouvre. La vérification se fait une fois par jour au plus et se désactive dans le menu.
+Les nouvelles versions de Rempart ne peuvent être détectées que si le dépôt GitHub est public.
 
 ## Utilisation
 

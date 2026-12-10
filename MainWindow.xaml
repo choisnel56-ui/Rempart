@@ -84,6 +84,17 @@
                             </ContextMenu>
                         </Button.ContextMenu>
                     </Button>
+                    <Button x:Name="UpdateButton" Style="{StaticResource IconButton}" Width="Auto" Padding="2,0" Margin="0,0,2,0"
+                            Click="Update_Click" ToolTip="Mises à jour" AutomationProperties.Name="Mises à jour">
+                        <Border x:Name="UpdatePill" CornerRadius="11" Padding="8,3" Background="Transparent">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="UpdateIcon" Text="&#xE896;" FontFamily="{StaticResource Icons}"
+                                           Foreground="{StaticResource FgDim}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="UpdateText" FontFamily="Segoe UI" FontSize="12" FontWeight="SemiBold"
+                                           Margin="6,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+                            </StackPanel>
+                        </Border>
+                    </Button>
                     <Button x:Name="ShieldButton" Style="{StaticResource IconButton}" Width="Auto" Padding="8,0" Click="Shield_Click"
                             ToolTip="Éléments bloqués sur cette page">
                         <StackPanel Orientation="Horizontal">
@@ -110,6 +121,8 @@
                                 <MenuItem x:Name="RememberPasswordsItem" Header="Retenir les mots de passe" IsCheckable="True" Click="ToggleSetting_Click"/>
                                 <MenuItem x:Name="ClearOnExitItem" Header="Effacer les données à la fermeture" IsCheckable="True" Click="ToggleSetting_Click"/>
                                 <Separator/>
+                                <MenuItem Header="Mettre à jour Rempart…" Click="Update_Click"/>
+                                <MenuItem x:Name="UpdateCheckItem" Header="Vérifier les mises à jour chaque jour" IsCheckable="True" Click="ToggleSetting_Click"/>
                                 <MenuItem Header="Mettre à jour la liste de blocage" Click="UpdateBlocklist_Click"/>
                                 <MenuItem Header="Effacer les données de navigation maintenant" Click="ClearNow_Click"/>
                                 <Separator/>

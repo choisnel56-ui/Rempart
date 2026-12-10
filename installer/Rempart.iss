@@ -2,7 +2,7 @@
 ; Compiler : publier d'abord (voir build-installer.ps1), puis ISCC.exe Rempart.iss
 
 #define AppName "Rempart"
-#define AppVersion "1.1.2"
+#define AppVersion "1.2.0"
 #define AppExe "Rempart.exe"
 #define PublishDir "..\publish"
 
@@ -51,12 +51,23 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "Lancer {#AppName}"; Flags: nowait postinstall skipifsilent
+; Mise à jour depuis Rempart (installation silencieuse) : Rempart est rouvert à la fin.
+Filename: "{app}\{#AppExe}"; Flags: nowait; Check: RelancerApres
 
 [UninstallDelete]
 ; Les réglages et données de navigation sont dans %LOCALAPPDATA%\Rempart : supprimés seulement si l'utilisateur le demande.
 Type: filesandordirs; Name: "{app}"
 
 [Code]
+// Vrai quand l'installation a été lancée par le bouton « Mise à jour » de Rempart.
+function RelancerApres(): Boolean;
+var i: Integer;
+begin
+  Result := False;
+  for i := 1 to ParamCount do
+    if CompareText(ParamStr(i), '/RELANCER') = 0 then Result := True;
+end;
+
 // Rempart a besoin du moteur Microsoft Edge WebView2 (présent d'origine sur Windows 11).
 function WebView2Installed(): Boolean;
 var v: String;
