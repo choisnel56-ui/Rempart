@@ -21,6 +21,9 @@ public sealed class Settings
     public string SearchUrl { get; set; } = "https://duckduckgo.com/?q=";
     /// <summary>Pages ouvertes automatiquement au lancement (vide = un nouvel onglet).</summary>
     public List<string> StartupPages { get; set; } = new();
+    /// <summary>Chercher les mises à jour une fois par jour au plus.</summary>
+    public bool CheckUpdates { get; set; } = true;
+    public DateTime LastUpdateCheck { get; set; } = DateTime.MinValue;
 
     static string FilePath => Path.Combine(Paths.AppData, "settings.json");
 

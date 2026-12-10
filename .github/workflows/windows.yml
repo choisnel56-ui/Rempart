@@ -1,0 +1,47 @@
+name: Programme Windows
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Compilation et installateur
+        run: |
+          choco install innosetup --no-progress -y
+          .\installer\build-installer.ps1
+
+      - name: Test de l'installation silencieuse
+        run: |
+          $setup = (Get-ChildItem dist\*.exe).FullName
+          $p = Start-Process -FilePath $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/CURRENTUSER', "/DIR=$PWD\essai" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Installation en échec (code $($p.ExitCode))" }
+          if (-not (Test-Path essai\Rempart.exe)) { throw "Rempart.exe absent après installation" }
+          (Get-Item essai\Rempart.exe).VersionInfo | Format-List ProductVersion, FileVersion
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rempart-Windows
+          path: dist/*.exe
+
+      - name: Publication de la version
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $setup = (Get-ChildItem dist\*.exe).FullName
+          gh release create $env:GITHUB_REF_NAME $setup --title "Rempart $($env:GITHUB_REF_NAME.TrimStart('v'))" --generate-notes

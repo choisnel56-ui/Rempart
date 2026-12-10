@@ -100,6 +100,7 @@ public partial class MainWindow : Window
             _env = await CoreWebView2Environment.CreateAsync(null, Paths.WebData, options);
 
             SyncMenuChecks();
+            InitUpdates();
             var startupPages = _settings.StartupPages.Where(IsSavableUrl).Distinct().ToList();
             if (startupPages.Count == 0)
             {
@@ -711,6 +712,7 @@ public partial class MainWindow : Window
         SecureDnsItem.IsChecked = _settings.SecureDns;
         RememberPasswordsItem.IsChecked = _settings.RememberPasswords;
         TranslateItem.IsChecked = _settings.OfferTranslation;
+        UpdateCheckItem.IsChecked = _settings.CheckUpdates;
     }
 
     void ToggleSetting_Click(object sender, RoutedEventArgs e)
@@ -720,6 +722,7 @@ public partial class MainWindow : Window
         _settings.SendGpc = GpcItem.IsChecked;
         _settings.BlockYouTubeAds = YouTubeAdsItem.IsChecked;
         _settings.ClearDataOnExit = ClearOnExitItem.IsChecked;
+        _settings.CheckUpdates = UpdateCheckItem.IsChecked;
         if (_settings.OfferTranslation != TranslateItem.IsChecked)
         {
             _settings.OfferTranslation = TranslateItem.IsChecked;
@@ -797,6 +800,7 @@ public partial class MainWindow : Window
             $"Mots de passe : {(_settings.RememberPasswords ? "retenus (jamais en privé)" : "jamais enregistrés")}\n" +
             $"Saisie automatique des formulaires : jamais enregistrée\n" +
             $"Traduction : {(_settings.OfferTranslation ? "proposée (Google Traduction, seulement si vous cliquez)" : "désactivée")}\n" +
+            $"Version de Rempart : {Updater.CurrentVersion} — moteur web : {_env?.BrowserVersionString}\n" +
             $"Certificats épinglés : {(_settings.PinnedCertificates.Count == 0 ? "aucun" : string.Join(", ", _settings.PinnedCertificates.Keys))}",
             "Rempart — Protection", MessageBoxButton.OK, MessageBoxImage.Information);
     }
@@ -872,6 +876,7 @@ public partial class MainWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         _dnsProxy?.Dispose();
+        if (_relaunchAfterExit) Updater.RelaunchAfterExit();
         base.OnClosed(e);
     }
 
