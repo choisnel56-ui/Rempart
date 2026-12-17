@@ -25,6 +25,30 @@ public sealed class Settings
     public bool CheckUpdates { get; set; } = true;
     public DateTime LastUpdateCheck { get; set; } = DateTime.MinValue;
 
+    // ── Apparence ──
+    /// <summary>"dark", "light" ou "system" (suivre Windows).</summary>
+    public string Theme { get; set; } = "dark";
+    /// <summary>Couleur d'accent, au format #RRGGBB.</summary>
+    public string Accent { get; set; } = "#4CC38A";
+    /// <summary>Zoom appliqué par défaut aux pages, en pour cent.</summary>
+    public int DefaultZoom { get; set; } = 100;
+    public bool ShowHomeButton { get; set; } = true;
+    public bool ShowSaveButton { get; set; } = true;
+    public bool ShowBookmarksBar { get; set; } = true;
+    public bool ShowShortcuts { get; set; } = true;
+
+    // ── Historique et zoom par site ──
+    /// <summary>Garder l'historique des pages visitées (jamais pour les onglets privés).</summary>
+    public bool KeepHistory { get; set; } = true;
+    /// <summary>Zoom retenu pour chaque site (hôte -> pour cent). Effacé avec les données de navigation.</summary>
+    public Dictionary<string, int> SiteZoom { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    // ── Exceptions par site ──
+    /// <summary>Sites (et leurs sous-domaines) où le blocage des traqueurs et publicités est désactivé.</summary>
+    public List<string> BlockingExceptions { get; set; } = new();
+    /// <summary>Sites autorisés en HTTP non chiffré malgré le mode HTTPS uniquement.</summary>
+    public List<string> HttpExceptions { get; set; } = new();
+
     static string FilePath => Path.Combine(Paths.AppData, "settings.json");
 
     public static Settings Load()
@@ -51,9 +75,14 @@ public sealed class Settings
 
 public static class Paths
 {
+    /// <summary>Dossier des données. La variable REMPART_DATA_DIR permet d'en utiliser un autre (tests, développement).</summary>
     public static string AppData { get; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Rempart");
+        Environment.GetEnvironmentVariable("REMPART_DATA_DIR") is { Length: > 0 } dir
+            ? Path.GetFullPath(dir)
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Rempart");
 
     public static string WebData => Path.Combine(AppData, "WebData");
     public static string BlocklistFile => Path.Combine(AppData, "blocklist.txt");
+    public static string UserDataFile => Path.Combine(AppData, "favoris.json");
+    public static string HistoryFile => Path.Combine(AppData, "historique.json");
 }

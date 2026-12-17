@@ -19,7 +19,17 @@ Navigateur web pour Windows, axé sur la vie privée et la sécurité. Il s'appu
 - **Mots de passe** : jamais enregistrés par défaut. Une option permet de les retenir, mais jamais en navigation privée.
 - **Traduction en français** des pages en anglais, via Google Traduction. Le texte à traduire est alors envoyé à Google.
 - **Enregistrement** d'une page en PDF, en page complète (.mhtml) ou en texte (.txt), et copie du lien ou du texte de la page.
+- **Favoris** : étoile dans la barre d'adresse (Ctrl+D), barre de favoris (Ctrl+Maj+B) et menu Favoris.
+- **Page Nouvel onglet personnalisable** : tuiles vers vos sites préférés, à ajouter, modifier, retirer ou déplacer.
+- **Page Paramètres** (Ctrl+,) : thème clair, sombre ou « comme Windows », couleur d'accent, zoom par défaut,
+  boutons de la barre d'outils, moteur de recherche (DuckDuckGo, Qwant, Startpage, Brave, Ecosia… ou un autre).
+- **Zoom** (Ctrl + molette, Ctrl +/−/0), retenu pour chaque site.
+- **Onglets** : rouvrir l'onglet fermé (Ctrl+Maj+T), déplacer les onglets en les glissant, menu clic droit.
+- **Historique** (Ctrl+H) : jamais pour les onglets privés, effacé à la fermeture si l'option est active.
+- **Bouclier détaillé** : liste de ce qui a été bloqué sur la page, et blocage désactivable site par site.
 - Outils de développement.
+
+Le détail de chaque version est dans [CHANGELOG.md](CHANGELOG.md).
 
 ## Prérequis
 
@@ -31,7 +41,7 @@ Navigateur web pour Windows, axé sur la vie privée et la sécurité. Il s'appu
 1. Téléchargez `Rempart-Installation-x.y.z.exe` dans la page **Releases** du dépôt.
 2. Vérifiez si vous le souhaitez son empreinte SHA-256, indiquée dans la release :
    ```powershell
-   Get-FileHash .\Rempart-Installation-1.2.0.exe -Algorithm SHA256
+   Get-FileHash .\Rempart-Installation-1.3.0.exe -Algorithm SHA256
    ```
 3. Lancez l'installateur. Il contient sa propre version de .NET : il n'y a rien d'autre à installer. Il n'est pas signé numériquement, donc Windows SmartScreen peut afficher un avertissement.
 
@@ -54,11 +64,16 @@ Les nouvelles versions de Rempart ne peuvent être détectées que si le dépôt
 
 ## Utilisation
 
-Le menu « … » regroupe les options :
-- sécurité : HTTPS uniquement, blocage, DNS chiffré, GPC ;
-- données : effacement, mots de passe ;
-- enregistrement des pages ;
-- mise à jour de la liste de blocage.
+Le menu « … » donne accès aux onglets, aux favoris, à l'historique, au zoom et aux **Paramètres**.
+La page Paramètres regroupe tous les réglages :
+- apparence et barre d'outils ;
+- recherche et pages de démarrage ;
+- protection : HTTPS uniquement, blocage, DNS chiffré, GPC, et exceptions par site ;
+- données : effacement, historique, mots de passe ;
+- traduction et mises à jour.
+
+Les favoris et raccourcis sont enregistrés dans `%LOCALAPPDATA%\Rempart\favoris.json` et ne sont jamais
+effacés avec les données de navigation.
 
 ## Compiler depuis les sources
 

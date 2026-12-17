@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data:">
+<title>Paramètres</title>
+<link id="theme" rel="stylesheet" href="/api/theme.css">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <nav>
+    <div class="brand"><span class="logo">◆</span> Paramètres</div>
+    <a href="#apparence">Apparence</a>
+    <a href="#barre">Barre d'outils</a>
+    <a href="#recherche">Recherche</a>
+    <a href="#demarrage">Démarrage</a>
+    <a href="#favoris">Favoris</a>
+    <a href="#protection">Protection</a>
+    <a href="#exceptions">Exceptions par site</a>
+    <a href="#donnees">Données et historique</a>
+    <a href="#autres">Traduction et mises à jour</a>
+    <a href="#apropos">À propos</a>
+  </nav>
+
+  <main id="content">
+    <section id="apparence">
+      <h2>Apparence</h2>
+      <div class="card">
+        <div class="row column">
+          <div class="label">Thème</div>
+          <div id="themes" class="themes"></div>
+        </div>
+        <div class="row column">
+          <div class="label">Couleur d'accent</div>
+          <div id="accents" class="accents"></div>
+        </div>
+        <div class="row">
+          <div><div class="label">Zoom par défaut des pages</div>
+            <div class="hint">Ctrl + molette ou Ctrl +/− change le zoom d'un site ; Rempart le retient pour ce site.</div></div>
+          <select id="defaultZoom"></select>
+        </div>
+      </div>
+    </section>
+
+    <section id="barre">
+      <h2>Barre d'outils</h2>
+      <div class="card" id="toolbarToggles"></div>
+    </section>
+
+    <section id="recherche">
+      <h2>Recherche</h2>
+      <div class="card">
+        <div class="row column">
+          <div><div class="label">Moteur de recherche</div>
+            <div class="hint">Utilisé dans la barre d'adresse et sur la page Nouvel onglet.</div></div>
+          <div id="engines" class="engines"></div>
+          <form id="customEngine" class="inline-form">
+            <input id="customUrl" type="text" placeholder="Autre moteur : https://exemple.org/search?q=%s">
+            <button class="btn" type="submit">Utiliser</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="demarrage">
+      <h2>Démarrage</h2>
+      <div class="card">
+        <div class="row column">
+          <div><div class="label">Pages ouvertes au lancement de Rempart</div>
+            <div class="hint">Sans page choisie, Rempart s'ouvre sur un nouvel onglet.</div></div>
+          <ul id="startupList" class="list"></ul>
+          <div class="buttons">
+            <button class="btn" id="useOpenTabs">Utiliser les onglets ouverts</button>
+            <button class="btn danger" id="clearStartup">Tout retirer</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="favoris">
+      <h2>Favoris</h2>
+      <div class="card">
+        <div class="row column">
+          <div class="hint">Ajoutez un favori avec l'étoile de la barre d'adresse ou Ctrl+D. Ils ne sont jamais effacés avec les données de navigation.</div>
+          <ul id="bookmarkList" class="list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="protection">
+      <h2>Protection</h2>
+      <div class="card" id="protectionToggles"></div>
+      <div class="card">
+        <div class="row">
+          <div><div class="label">Liste de blocage</div>
+            <div class="hint" id="blocklistInfo"></div></div>
+          <button class="btn" id="updateBlocklist">Mettre à jour</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="exceptions">
+      <h2>Exceptions par site</h2>
+      <div class="card">
+        <div class="row column">
+          <div><div class="label">Sites où le blocage est désactivé</div>
+            <div class="hint">Ajoutez-en depuis le bouclier de la barre d'outils, quand un site s'affiche mal.</div></div>
+          <ul id="blockingExceptions" class="list"></ul>
+        </div>
+        <div class="row column">
+          <div><div class="label">Sites autorisés sans HTTPS</div>
+            <div class="hint">Ajoutés avec « Toujours autoriser ce site » sur la page d'avertissement HTTPS.</div></div>
+          <ul id="httpExceptions" class="list"></ul>
+        </div>
+        <div class="row column">
+          <div class="label">Zoom retenu par site</div>
+          <ul id="siteZoom" class="list"></ul>
+        </div>
+        <div class="row column">
+          <div class="label">Certificats épinglés</div>
+          <ul id="pinned" class="list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="donnees">
+      <h2>Données et historique</h2>
+      <div class="card" id="dataToggles"></div>
+      <div class="card">
+        <div class="row">
+          <div><div class="label">Historique</div>
+            <div class="hint" id="historyInfo"></div></div>
+          <a class="btn" href="history.html">Voir l'historique</a>
+        </div>
+        <div class="row">
+          <div><div class="label">Effacer les données de navigation maintenant</div>
+            <div class="hint">Historique, cookies, cache et données des sites. Les favoris et les paramètres sont conservés.</div></div>
+          <button class="btn danger" id="clearData">Effacer…</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="autres">
+      <h2>Traduction et mises à jour</h2>
+      <div class="card" id="otherToggles"></div>
+      <div class="card">
+        <div class="row">
+          <div class="label">Rechercher une mise à jour maintenant</div>
+          <button class="btn" id="checkUpdates">Vérifier</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="apropos">
+      <h2>À propos</h2>
+      <div class="card">
+        <div class="row column about" id="about"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="api.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+main { max-width: 860px; margin: 0 auto; padding: 30px 28px 100px; }
+header { display: flex; align-items: center; gap: 14px; }
+h1 { font-size: 24px; font-weight: 600; margin: 0; flex: 1; }
+#q { width: 320px; }
+.info { color: var(--dim); font-size: 13px; margin: 10px 0 22px; }
+.info a { margin-left: 4px; }
+h2 { font-size: 13px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: .04em; margin: 26px 0 8px; }
+.day { background: var(--bar); border: 1px solid var(--border); border-radius: 12px; padding: 6px; }
+.entry { display: flex; align-items: center; gap: 12px; padding: 6px 10px; border-radius: 8px; }
+.entry:hover { background: var(--bg); }
+.time { color: var(--dim); font-size: 12.5px; width: 40px; flex: none; font-variant-numeric: tabular-nums; }
+.entry a { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: baseline; color: var(--fg); }
+.entry a:hover { text-decoration: none; }
+.entry a:hover .title { text-decoration: underline; }
+.title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.host { color: var(--dim); font-size: 12.5px; white-space: nowrap; flex: none; }
+.entry .icon-btn { visibility: hidden; }
+.entry:hover .icon-btn { visibility: visible; }
+.empty { color: var(--dim); text-align: center; margin-top: 60px; }

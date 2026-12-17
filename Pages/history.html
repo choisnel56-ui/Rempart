@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data:">
+<title>Historique</title>
+<link id="theme" rel="stylesheet" href="/api/theme.css">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="history.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Historique</h1>
+      <input id="q" type="search" placeholder="Rechercher dans l'historique" autofocus>
+      <button class="btn danger" id="clear">Tout effacer</button>
+    </header>
+    <p id="info" class="info"></p>
+    <div id="days"></div>
+  </main>
+  <script src="api.js"></script>
+  <script src="history.js"></script>
+</body>
+</html>

@@ -2,22 +2,26 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'">
 <title>Site non sécurisé</title>
 <style>
-  :root { color-scheme: dark; }
-  body { background: #1E1F24; color: #E8E9ED; font-family: "Segoe UI Variable", "Segoe UI", sans-serif;
+  :root { color-scheme: dark; --bg: #1E1F24; --fg: #E8E9ED; --dim: #9A9CA5; --bar: #2A2C33; --danger: #F0645A;
+          --accent: #4CC38A; --on-accent: #10241A; --border: #3A3D46; }
+  body { background: var(--bg); color: var(--fg); font-family: "Segoe UI Variable", "Segoe UI", sans-serif;
          display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
   main { max-width: 600px; padding: 32px; }
   h1 { font-size: 26px; font-weight: 600; margin: 0 0 14px; }
-  h1::before { content: "⚠ "; color: #F0645A; }
-  p { color: #C9CBD2; line-height: 1.55; }
-  code { background: #2A2C33; padding: 2px 8px; border-radius: 6px; word-break: break-all; }
-  .actions { margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; }
+  h1::before { content: "⚠ "; color: var(--danger); }
+  p { color: var(--fg); opacity: .85; line-height: 1.55; }
+  code { background: var(--bar); padding: 2px 8px; border-radius: 6px; word-break: break-all; }
+  .actions { margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
   a { display: inline-block; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-size: 14px; }
-  .primary { background: #4CC38A; color: #10241A; font-weight: 600; }
-  .danger { color: #F0645A; border: 1px solid #5A2E2B; }
+  .primary { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .danger { color: var(--danger); border: 1px solid var(--danger); }
+  label { display: flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--dim); font-size: 13.5px; cursor: pointer; }
+  input { accent-color: var(--danger); width: 16px; height: 16px; }
 </style>
+<link rel="stylesheet" href="/api/theme.css">
 </head>
 <body>
 <main>
@@ -28,14 +32,19 @@
     <a class="primary" id="back" href="#">Retour à l'accueil</a>
     <a class="danger" id="continue" href="#">Continuer en HTTP (non sécurisé)</a>
   </div>
+  <label id="alwaysLabel"><input type="checkbox" id="always"> Toujours autoriser ce site sans HTTPS (modifiable dans les paramètres)</label>
 </main>
 <script>
   const target = new URLSearchParams(location.search).get('url') || '';
   document.getElementById('url').textContent = target;
   document.getElementById('back').href = '/newtab.html';
   const cont = document.getElementById('continue');
-  if (target.startsWith('http://')) cont.href = '/allow-http?url=' + encodeURIComponent(target);
-  else cont.remove();
+  const always = document.getElementById('always');
+  const update = () => {
+    cont.href = '/allow-http?url=' + encodeURIComponent(target) + (always.checked ? '&always=1' : '');
+  };
+  if (target.startsWith('http://')) { update(); always.addEventListener('change', update); }
+  else { cont.remove(); document.getElementById('alwaysLabel').remove(); }
 </script>
 </body>
 </html>

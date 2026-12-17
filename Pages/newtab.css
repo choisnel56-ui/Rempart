@@ -1,0 +1,63 @@
+﻿body {
+  min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at top, var(--glow) 0%, var(--bg) 60%), var(--bg);
+}
+main { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 40px 20px 70px; }
+h1 { font-weight: 600; font-size: 44px; letter-spacing: -1px; margin: 0 0 6px; }
+.logo { color: var(--accent); }
+.tag { color: var(--dim); margin: 0 0 30px; font-size: 15px; }
+body.private .logo, body.private .tag { color: #A98BFF; }
+
+form { width: min(620px, 86vw); }
+#q {
+  width: 100%; padding: 14px 22px; font-size: 16px; border-radius: 28px;
+  background: var(--input); border: 1px solid var(--border);
+  caret-color: var(--accent);
+}
+#q:focus { border-color: var(--accent); }
+
+.tiles {
+  display: grid; grid-template-columns: repeat(auto-fit, 112px); justify-content: center; gap: 14px;
+  width: min(760px, 92vw); margin-top: 40px;
+}
+.tiles:empty { display: none; }
+.tile {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 16px 8px 12px; border-radius: 14px; color: var(--fg); text-decoration: none;
+  border: 1px solid transparent; transition: background .12s, border-color .12s;
+}
+.tile:hover { background: var(--bar); border-color: var(--border); text-decoration: none; }
+.tile .face {
+  width: 48px; height: 48px; border-radius: 14px; background: var(--bar);
+  display: flex; align-items: center; justify-content: center; border: 1px solid var(--border);
+}
+.tile:hover .face { background: var(--bg); }
+.tile .face .site-letter { border-radius: 10px; }
+.tile .name {
+  font-size: 12.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.tile .tools { position: absolute; top: 4px; right: 4px; display: none; gap: 2px; }
+.tile:hover .tools { display: flex; }
+.tile .tools button {
+  width: 22px; height: 22px; border-radius: 6px; border: none; cursor: pointer; font-size: 12px;
+  background: var(--hover); color: var(--fg); line-height: 1;
+}
+.tile .tools button:hover { background: var(--accent); color: var(--on-accent); }
+.tile.add .face { border-style: dashed; color: var(--dim); font-size: 22px; }
+.tile.add .name { color: var(--dim); }
+.tile.dragging { opacity: .4; }
+.tile.drop-target { border-color: var(--accent); }
+
+.chips {
+  list-style: none; padding: 0; margin: 44px 0 0; display: flex; flex-wrap: wrap; gap: 8px;
+  justify-content: center; max-width: 720px;
+}
+.chips li { background: var(--bar); border-radius: 16px; padding: 5px 13px; font-size: 12.5px; color: var(--dim); }
+.chips li::before { content: "✓ "; color: var(--accent); }
+.chips li.off::before { content: "– "; color: var(--dim); }
+
+.customize {
+  position: fixed; right: 18px; bottom: 14px; font-size: 12.5px; color: var(--dim);
+  padding: 6px 12px; border-radius: 8px;
+}
+.customize:hover { background: var(--bar); color: var(--fg); text-decoration: none; }
