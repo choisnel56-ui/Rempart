@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -12,12 +12,6 @@ namespace Rempart;
 public sealed class BrowserTab
 {
     static readonly FontFamily IconFont = new("Segoe Fluent Icons, Segoe MDL2 Assets");
-    static readonly Brush Fg = Frozen(0xE8, 0xE9, 0xED);
-    static readonly Brush FgDim = Frozen(0x9A, 0x9C, 0xA5);
-    static readonly Brush PrivateAccent = Frozen(0xA9, 0x8B, 0xFF);
-    static readonly Brush ActiveBg = Frozen(0x2A, 0x2C, 0x33);
-    static readonly Brush ActivePrivateBg = Frozen(0x3B, 0x30, 0x5E);
-    static readonly Brush InactivePrivateBg = Frozen(0x29, 0x24, 0x3D);
 
     public WebView2 View { get; }
     public bool IsPrivate { get; }
@@ -27,6 +21,13 @@ public sealed class BrowserTab
 
     // État de sécurité de la navigation en cours
     public int BlockedCount { get; set; }
+    /// <summary>Domaines bloqués sur la page en cours, avec le nombre de requêtes refusées.</summary>
+    public Dictionary<string, int> BlockedHosts { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public bool IsActive { get; private set; }
+    /// <summary>Icône de la page en cours (PNG), pour les favoris et raccourcis.</summary>
+    public byte[]? FaviconPng { get; set; }
+    /// <summary>Zoom à appliquer quand la page change de site.</summary>
+    public string? ZoomHost { get; set; }
     public string? CurrentNavUri { get; set; }
     public string? OriginalHttpUrl { get; set; }
     public string? PendingUpgradeUrl { get; set; }
@@ -46,7 +47,7 @@ public sealed class BrowserTab
         IsPrivate = isPrivate;
         View = new WebView2
         {
-            DefaultBackgroundColor = System.Drawing.Color.FromArgb(255, 30, 31, 36),
+            DefaultBackgroundColor = Theme.PageBackground(),
             Visibility = Visibility.Collapsed,
         };
 
@@ -56,14 +57,13 @@ public sealed class BrowserTab
             Text = isPrivate ? "" : "",
             FontFamily = IconFont,
             FontSize = 13,
-            Foreground = isPrivate ? PrivateAccent : FgDim,
+
             Margin = new Thickness(0, 0, 8, 0),
             VerticalAlignment = VerticalAlignment.Center,
         };
         _title = new TextBlock
         {
             Text = isPrivate ? "Onglet privé" : "Nouvel onglet",
-            Foreground = Fg,
             FontSize = 12.5,
             TextTrimming = TextTrimming.CharacterEllipsis,
             VerticalAlignment = VerticalAlignment.Center,
@@ -102,6 +102,8 @@ public sealed class BrowserTab
             Margin = new Thickness(0, 0, 2, 0),
             Cursor = Cursors.Hand,
         };
+        _fallbackIcon.SetResourceReference(TextBlock.ForegroundProperty, isPrivate ? "PrivateAccent" : "FgDim");
+        _title.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
         SetActive(false);
     }
 
@@ -123,11 +125,15 @@ public sealed class BrowserTab
 
     public void SetActive(bool active)
     {
-        Header.Background = active
-            ? (IsPrivate ? ActivePrivateBg : ActiveBg)
-            : (IsPrivate ? InactivePrivateBg : Brushes.Transparent);
+        IsActive = active;
+        if (active) Header.SetResourceReference(Border.BackgroundProperty, IsPrivate ? "TabActivePrivate" : "BgBar");
+        else if (IsPrivate) Header.SetResourceReference(Border.BackgroundProperty, "TabInactivePrivate");
+        else Header.Background = Brushes.Transparent;
         View.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
     }
+
+    /// <summary>Après un changement de thème : fond affiché pendant le chargement des pages.</summary>
+    public void ApplyTheme() => View.DefaultBackgroundColor = Theme.PageBackground();
 
     public static ImageSource? DecodePng(byte[] bytes)
     {
@@ -139,12 +145,5 @@ public sealed class BrowserTab
         bmp.EndInit();
         bmp.Freeze();
         return bmp;
-    }
-
-    static Brush Frozen(byte r, byte g, byte b)
-    {
-        var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
-        brush.Freeze();
-        return brush;
     }
 }

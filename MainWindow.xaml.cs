@@ -1,10 +1,11 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using Microsoft.Web.WebView2.Core;
+using Microsoft.Win32;
 
 namespace Rempart;
 
@@ -55,10 +56,12 @@ public partial class MainWindow : Window
     bool _pendingStartupClear;
     bool _addressEdited; // l'utilisateur est en train de taper une adresse
     WindowState _stateBeforeFullScreen;
+    bool _fullScreen;
 
     public MainWindow()
     {
         InitializeComponent();
+        InitLook();
         Loaded += async (_, _) => await InitAsync();
         Closing += OnClosing;
     }
@@ -99,7 +102,6 @@ public partial class MainWindow : Window
             GoogleTranslator.Init(_dnsProxy?.Port);
             _env = await CoreWebView2Environment.CreateAsync(null, Paths.WebData, options);
 
-            SyncMenuChecks();
             InitUpdates();
             var startupPages = _settings.StartupPages.Where(IsSavableUrl).Distinct().ToList();
             if (startupPages.Count == 0)
@@ -124,19 +126,22 @@ public partial class MainWindow : Window
 
     // ───────────────────────── Onglets ─────────────────────────
 
-    async Task OpenTabAsync(string url, bool isPrivate)
+    async Task OpenTabAsync(string url, bool isPrivate, int? index = null)
     {
         if (_env is null) return;
         var tab = new BrowserTab(isPrivate, (Style)FindResource("IconButton"));
         tab.Header.MouseLeftButtonDown += (_, _) => SelectTab(tab);
         tab.Header.MouseDown += (_, e) => { if (e.ChangedButton == MouseButton.Middle) CloseTab(tab); };
         tab.CloseButton.Click += (_, _) => CloseTab(tab);
+        WireTabHeader(tab);
+        InitZoom(tab);
 
-        TabStrip.Children.Insert(TabStrip.Children.Count - 1, tab.Header);
+        int at = Math.Clamp(index ?? _tabs.Count, 0, _tabs.Count);
+        TabStrip.Children.Insert(at, tab.Header);
         WebHost.Children.Add(tab.View);
-        _tabs.Add(tab);
+        _tabs.Insert(at, tab);
         SelectTab(tab);
-        TabBar.ScrollToRightEnd();
+        if (at == _tabs.Count - 1) TabBar.ScrollToRightEnd();
 
         var controllerOptions = _env.CreateCoreWebView2ControllerOptions();
         controllerOptions.ProfileName = isPrivate ? "Prive" : "Defaut";
@@ -155,6 +160,7 @@ public partial class MainWindow : Window
         if (!_tabs.Contains(tab)) return; // fermé pendant l'initialisation
 
         await ConfigureSecurityAsync(tab);
+        ApplyColorScheme(tab.Core!);
         if (_pendingStartupClear && !isPrivate)
         {
             _pendingStartupClear = false;
@@ -185,6 +191,7 @@ public partial class MainWindow : Window
         }
         int index = _tabs.IndexOf(tab);
         if (index < 0) return;
+        RememberClosedTab(tab, index);
         _tabs.RemoveAt(index);
         TabStrip.Children.Remove(tab.Header);
         WebHost.Children.Remove(tab.View);
@@ -216,10 +223,7 @@ public partial class MainWindow : Window
         core.Profile.PreferredTrackingPreventionLevel = CoreWebView2TrackingPreventionLevel.Strict;
         core.Profile.IsGeneralAutofillEnabled = false;
 
-        // Pages internes (nouvel onglet, erreur HTTPS) servies depuis le dossier Pages.
-        core.SetVirtualHostNameToFolderMapping(InternalHost,
-            Path.Combine(AppContext.BaseDirectory, "Pages"), CoreWebView2HostResourceAccessKind.DenyCors);
-
+        // Pages internes (nouvel onglet, paramètres…) : servies par OnWebResourceRequested depuis le dossier Pages.
         core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All,
             CoreWebView2WebResourceRequestSourceKinds.All);
 
@@ -233,16 +237,21 @@ public partial class MainWindow : Window
         core.FrameNavigationStarting += (_, e) =>
         {
             // Les cadres (iframes) en HTTP non chiffré sont bloqués en mode HTTPS uniquement.
-            if (_settings.HttpsOnly && IsInsecureHttp(e.Uri) && !_httpAllowedHosts.Contains(HostOf(e.Uri)))
+            if (_settings.HttpsOnly && IsInsecureHttp(e.Uri) && !IsHttpAllowed(HostOf(e.Uri)))
                 e.Cancel = true;
         };
         core.NavigationCompleted += (_, e) => OnNavigationCompleted(tab, e);
-        core.SourceChanged += (_, _) => { if (tab == _active) UpdateChrome(); };
+        core.SourceChanged += (_, _) =>
+        {
+            ApplySiteZoom(tab);
+            if (tab == _active) UpdateChrome();
+        };
         core.HistoryChanged += (_, _) => { if (tab == _active) UpdateNavButtons(); };
         core.DocumentTitleChanged += (_, _) =>
         {
             tab.SetTitle(core.DocumentTitle);
             if (tab == _active) UpdateWindowTitle();
+            if (!tab.IsPrivate && IsSavableUrl(core.Source)) _history.UpdateTitle(core.Source, core.DocumentTitle ?? "");
         };
         core.FaviconChanged += async (_, _) => await LoadFaviconAsync(tab);
         core.WebResourceRequested += (_, e) => OnWebResourceRequested(tab, e);
@@ -316,13 +325,20 @@ public partial class MainWindow : Window
                 && target is not null && target.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
             {
                 _httpAllowedHosts.Add(HostOf(target));
+                // Case « Toujours autoriser ce site » : l'exception est retenue (modifiable dans les paramètres).
+                if (GetQueryParam(uri, "always") == "1" && !tab.IsPrivate
+                    && !MatchesException(_settings.HttpExceptions, HostOf(target)))
+                {
+                    _settings.HttpExceptions.Add(HostOf(target).ToLowerInvariant());
+                    _settings.Save();
+                }
                 Dispatcher.BeginInvoke(() => tab.Core?.Navigate(target));
             }
             return;
         }
 
         // Mode HTTPS uniquement : on remplace http:// par https://.
-        if (_settings.HttpsOnly && IsInsecureHttp(uri) && !_httpAllowedHosts.Contains(HostOf(uri)))
+        if (_settings.HttpsOnly && IsInsecureHttp(uri) && !IsHttpAllowed(HostOf(uri)))
         {
             e.Cancel = true;
             var https = "https://" + uri["http://".Length..];
@@ -339,6 +355,7 @@ public partial class MainWindow : Window
         if (!e.IsRedirected)
         {
             tab.BlockedCount = 0;
+            tab.BlockedHosts.Clear();
             if (tab == _active) UpdateShield();
         }
     }
@@ -362,6 +379,7 @@ public partial class MainWindow : Window
             }
         }
         tab.CurrentNavUri = null;
+        if (e.IsSuccess) RecordHistory(tab);
         if (tab == _active) UpdateChrome();
         _ = OnPageLoadedForTranslationAsync(tab, e.IsSuccess);
     }
@@ -369,7 +387,11 @@ public partial class MainWindow : Window
     void OnWebResourceRequested(BrowserTab tab, CoreWebView2WebResourceRequestedEventArgs e)
     {
         var requestUri = e.Request.Uri;
-        if (requestUri.StartsWith(InternalOrigin, StringComparison.OrdinalIgnoreCase)) return;
+        if (requestUri.StartsWith(InternalOrigin, StringComparison.OrdinalIgnoreCase))
+        {
+            if (!TryHandleApi(tab, e)) ServeInternalFile(e);
+            return;
+        }
 
         if (_settings.SendGpc)
             e.Request.Headers.SetHeader("Sec-GPC", "1");
@@ -377,11 +399,13 @@ public partial class MainWindow : Window
         if (_env is null) return;
         if (!Uri.TryCreate(requestUri, UriKind.Absolute, out var u) || string.IsNullOrEmpty(u.Host)) return;
 
+        // Site mis en exception par l'utilisateur : ni traqueurs ni publicités bloqués sur ses pages.
+        if (IsBlockingExempt(tab)) return;
+
         if (_settings.BlockYouTubeAds && IsYouTubeAdRequest(u))
         {
             e.Response = _env.CreateWebResourceResponse(null, 403, "Blocked by Rempart", "");
-            tab.BlockedCount++;
-            if (tab == _active) UpdateShield();
+            CountBlocked(tab, "Publicités YouTube");
             return;
         }
 
@@ -393,8 +417,7 @@ public partial class MainWindow : Window
         if (SameSiteFamily(u.Host, pageHost)) return;
 
         e.Response = _env.CreateWebResourceResponse(null, 403, "Blocked by Rempart", "");
-        tab.BlockedCount++;
-        if (tab == _active) UpdateShield();
+        CountBlocked(tab, u.Host);
     }
 
     void OnNewWindowRequested(BrowserTab tab, CoreWebView2NewWindowRequestedEventArgs e)
@@ -403,8 +426,7 @@ public partial class MainWindow : Window
         if (!e.IsUserInitiated)
         {
             // Fenêtre surgissante ouverte sans clic de l'utilisateur : bloquée.
-            tab.BlockedCount++;
-            if (tab == _active) UpdateShield();
+            CountBlocked(tab, PopupLabel);
             return;
         }
         // Ouverture dans un nouvel onglet, sans lien « opener » avec la page d'origine.
@@ -498,6 +520,8 @@ public partial class MainWindow : Window
         UpdateShield();
         UpdateWindowTitle();
         UpdateTranslateButton();
+        UpdateStar();
+        UpdateZoomIndicator();
     }
 
     void UpdateAddressBar()
@@ -534,8 +558,6 @@ public partial class MainWindow : Window
         ForwardButton.IsEnabled = _active?.Core?.CanGoForward == true;
     }
 
-    void UpdateShield() => BlockedCountText.Text = (_active?.BlockedCount ?? 0).ToString();
-
     void UpdateWindowTitle() =>
         Title = _active is null ? "Rempart" : $"{_active.Title} — Rempart{(_active.IsPrivate ? " (privé)" : "")}";
 
@@ -543,17 +565,22 @@ public partial class MainWindow : Window
     {
         try
         {
-            if (tab.Core is null || string.IsNullOrEmpty(tab.Core.FaviconUri)) { tab.SetFavicon(null); return; }
+            if (tab.Core is null || string.IsNullOrEmpty(tab.Core.FaviconUri)) { tab.FaviconPng = null; tab.SetFavicon(null); return; }
             using var stream = await tab.Core.GetFaviconAsync(CoreWebView2FaviconImageFormat.Png);
             using var ms = new MemoryStream();
             await stream.CopyToAsync(ms);
-            tab.SetFavicon(BrowserTab.DecodePng(ms.ToArray()));
+            tab.FaviconPng = ms.ToArray();
+            tab.SetFavicon(BrowserTab.DecodePng(tab.FaviconPng));
+            ShareFavicon(tab);
         }
-        catch { tab.SetFavicon(null); }
+        catch { tab.FaviconPng = null; tab.SetFavicon(null); }
     }
 
     void SetFullScreen(bool on)
     {
+        if (on == _fullScreen) return;
+        _fullScreen = on;
+        ApplyToolbarSettings();
         if (on)
         {
             _stateBeforeFullScreen = WindowState;
@@ -599,7 +626,8 @@ public partial class MainWindow : Window
                 : "https://" + text;
         }
         // Tout le reste (y compris javascript:, file:, etc.) devient une recherche.
-        return _settings.SearchUrl + Uri.EscapeDataString(text);
+        var q = Uri.EscapeDataString(text);
+        return _settings.SearchUrl.Contains("%s") ? _settings.SearchUrl.Replace("%s", q) : _settings.SearchUrl + q;
     }
 
     // ───────────────────────── Événements de l'interface ─────────────────────────
@@ -681,6 +709,7 @@ public partial class MainWindow : Window
         }
         _settings.StartupPages = urls;
         _settings.Save();
+        RefreshInternalPages();
         MessageBox.Show(this,
             $"{urls.Count} page(s) s’ouvriront au prochain démarrage :\n\n" + string.Join("\n", urls.Select(u => "• " + Shorten(u, 80))),
             "Rempart — Pages de démarrage", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -702,61 +731,13 @@ public partial class MainWindow : Window
         MainMenu.IsOpen = true;
     }
 
-    void SyncMenuChecks()
-    {
-        HttpsOnlyItem.IsChecked = _settings.HttpsOnly;
-        BlockTrackersItem.IsChecked = _settings.BlockTrackers;
-        GpcItem.IsChecked = _settings.SendGpc;
-        YouTubeAdsItem.IsChecked = _settings.BlockYouTubeAds;
-        ClearOnExitItem.IsChecked = _settings.ClearDataOnExit;
-        SecureDnsItem.IsChecked = _settings.SecureDns;
-        RememberPasswordsItem.IsChecked = _settings.RememberPasswords;
-        TranslateItem.IsChecked = _settings.OfferTranslation;
-        UpdateCheckItem.IsChecked = _settings.CheckUpdates;
-    }
-
-    void ToggleSetting_Click(object sender, RoutedEventArgs e)
-    {
-        _settings.HttpsOnly = HttpsOnlyItem.IsChecked;
-        _settings.BlockTrackers = BlockTrackersItem.IsChecked;
-        _settings.SendGpc = GpcItem.IsChecked;
-        _settings.BlockYouTubeAds = YouTubeAdsItem.IsChecked;
-        _settings.ClearDataOnExit = ClearOnExitItem.IsChecked;
-        _settings.CheckUpdates = UpdateCheckItem.IsChecked;
-        if (_settings.OfferTranslation != TranslateItem.IsChecked)
-        {
-            _settings.OfferTranslation = TranslateItem.IsChecked;
-            if (!_settings.OfferTranslation) foreach (var t in _tabs) t.IsEnglish = false;
-            UpdateTranslateButton();
-        }
-        if (_settings.RememberPasswords != RememberPasswordsItem.IsChecked)
-        {
-            _settings.RememberPasswords = RememberPasswordsItem.IsChecked;
-            foreach (var t in _tabs) if (t.Core is not null) ApplyPasswordSettings(t);
-            if (_settings.RememberPasswords)
-                MessageBox.Show(this,
-                    "Rempart proposera d'enregistrer vos mots de passe quand vous vous connectez à un site, " +
-                    "puis les préremplira la fois suivante.\n\n" +
-                    "• Ils sont stockés chiffrés sur ce PC, liés à votre session Windows.\n" +
-                    "• Ils sont conservés même quand Rempart efface le reste (cookies, historique, cache).\n" +
-                    "• Jamais dans les onglets privés.",
-                    "Rempart — Mots de passe", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-        if (_settings.SecureDns != SecureDnsItem.IsChecked)
-        {
-            _settings.SecureDns = SecureDnsItem.IsChecked;
-            MessageBox.Show(this, "Redémarrez Rempart pour appliquer le changement de DNS.", "Rempart",
-                MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-        _settings.Save();
-    }
-
     async void UpdateBlocklist_Click(object sender, RoutedEventArgs e)
     {
         try
         {
             Cursor = Cursors.Wait;
             int n = await Blocklist.DownloadAsync();
+            RefreshInternalPages();
             MessageBox.Show(this, $"Liste de blocage mise à jour : {n:N0} domaines.", "Rempart",
                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
@@ -772,37 +753,22 @@ public partial class MainWindow : Window
     {
         var normal = _tabs.FirstOrDefault(t => !t.IsPrivate && t.Core is not null);
         if (normal is null) return;
-        if (MessageBox.Show(this, "Effacer l'historique, les cookies, le cache et les données des sites ?",
+        if (MessageBox.Show(this, "Effacer l'historique, les cookies, le cache, le zoom retenu pour chaque site et les données des sites ?\n\n" +
+                "Vos favoris, vos raccourcis et vos paramètres sont conservés.",
                 "Rempart", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         await normal.Core!.Profile.ClearBrowsingDataAsync(KindsToClear());
         _permissionDecisions.Clear();
         _httpAllowedHosts.Clear();
+        _closedTabs.Clear();
+        _history.Clear();
+        SaveHistory();
+        _settings.SiteZoom.Clear();
+        _settings.Save();
+        ApplyZoomToAll();
+        RefreshInternalPages();
         MessageBox.Show(this, _settings.RememberPasswords
             ? "Données de navigation effacées (mots de passe conservés)."
             : "Données de navigation effacées.", "Rempart");
-    }
-
-    void Shield_Click(object sender, RoutedEventArgs e)
-    {
-        string On(bool b) => b ? "activé" : "désactivé";
-        MessageBox.Show(this,
-            $"Éléments bloqués sur cette page : {_active?.BlockedCount ?? 0}\n" +
-            $"(traqueurs, publicités et fenêtres surgissantes)\n\n" +
-            $"Domaines dans la liste de blocage : {Blocklist.Count:N0}\n\n" +
-            $"Mode HTTPS uniquement : {On(_settings.HttpsOnly)}\n" +
-            $"Blocage des traqueurs : {On(_settings.BlockTrackers)}\n" +
-            $"Blocage des pubs YouTube : {On(_settings.BlockYouTubeAds)}\n" +
-            $"Prévention du pistage du moteur : stricte\n" +
-            $"Signal GPC : {On(_settings.SendGpc)}\n" +
-            $"Effacement à la fermeture : {On(_settings.ClearDataOnExit)}\n" +
-            $"DNS chiffré {DohResolver.ProviderName} : {(_dnsProxy is not null ? "actif" : "désactivé")}\n" +
-            $"SmartScreen : activé\n" +
-            $"Mots de passe : {(_settings.RememberPasswords ? "retenus (jamais en privé)" : "jamais enregistrés")}\n" +
-            $"Saisie automatique des formulaires : jamais enregistrée\n" +
-            $"Traduction : {(_settings.OfferTranslation ? "proposée (Google Traduction, seulement si vous cliquez)" : "désactivée")}\n" +
-            $"Version de Rempart : {Updater.CurrentVersion} — moteur web : {_env?.BrowserVersionString}\n" +
-            $"Certificats épinglés : {(_settings.PinnedCertificates.Count == 0 ? "aucun" : string.Join(", ", _settings.PinnedCertificates.Keys))}",
-            "Rempart — Protection", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     void AddressBar_KeyDown(object sender, KeyEventArgs e)
@@ -844,7 +810,16 @@ public partial class MainWindow : Window
 
         bool handled = true;
         if (ctrl && shift && key == Key.N) _ = OpenTabAsync(NewTabUrl, true);
+        else if (ctrl && shift && key == Key.T) ReopenClosedTab();
+        else if (ctrl && shift && key == Key.B) ToggleBookmarksBar();
         else if (ctrl && key == Key.T) _ = OpenTabAsync(NewTabUrl, false);
+        else if (ctrl && key == Key.D) ToggleBookmark();
+        else if (ctrl && key == Key.H) OpenOrSelectInternal(HistoryUrl);
+        else if (ctrl && key == Key.OemComma) OpenOrSelectInternal(SettingsUrl);
+        else if (ctrl && key is Key.OemPlus or Key.Add) StepZoom(+1);
+        else if (ctrl && key is Key.OemMinus or Key.Subtract or Key.D6) StepZoom(-1); // D6 : touche « - » du clavier AZERTY
+        else if (ctrl && key is Key.D0 or Key.NumPad0) ResetZoom();
+        else if (alt && key == Key.Home) Home_Click(this, e);
         else if (ctrl && key == Key.W) { if (_active is not null) CloseTab(_active); }
         else if ((ctrl && key == Key.L) || key == Key.F6) AddressBar.Focus();
         else if (key == Key.F5 || (ctrl && key == Key.R)) _active?.Core?.Reload();
@@ -853,7 +828,7 @@ public partial class MainWindow : Window
         else if (alt && key == Key.Right) Forward_Click(this, e);
         else if (ctrl && key == Key.S) _ = SavePageAsync("mhtml");
         else if (key == Key.F12) _active?.Core?.OpenDevToolsWindow();
-        else if (key == Key.F11) SetFullScreen(WindowStyle != WindowStyle.None);
+        else if (key == Key.F11) SetFullScreen(!_fullScreen);
         else handled = false;
         e.Handled = handled;
     }
@@ -863,6 +838,7 @@ public partial class MainWindow : Window
     async void OnClosing(object? sender, CancelEventArgs e)
     {
         _settings.Save();
+        SaveHistory();
         if (_exitCleanupDone || !_settings.ClearDataOnExit) return;
         var normal = _tabs.FirstOrDefault(t => !t.IsPrivate && t.Core is not null);
         if (normal is null) return;
@@ -875,6 +851,7 @@ public partial class MainWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        SystemEvents.UserPreferenceChanged -= OnSystemPreferenceChanged;
         _dnsProxy?.Dispose();
         if (_relaunchAfterExit) Updater.RelaunchAfterExit();
         base.OnClosed(e);
