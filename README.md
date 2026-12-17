@@ -29,6 +29,8 @@ Navigateur web pour Windows, axé sur la vie privée et la sécurité. Il s'appu
 - **Bouclier détaillé** : liste de ce qui a été bloqué sur la page, et blocage désactivable site par site.
 - Outils de développement.
 
+Le détail de chaque version est dans [CHANGELOG.md](CHANGELOG.md).
+
 ## Prérequis
 
 - Windows 10 ou 11, 64 bits.
