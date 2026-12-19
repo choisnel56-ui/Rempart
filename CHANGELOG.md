@@ -1,5 +1,14 @@
 # Historique des versions
 
+## 1.4.3 — 19 décembre 2026 : tous les onglets visibles
+
+- **Les onglets se partagent la largeur de la fenêtre.** Ils faisaient toujours 220 pixels : quand la fenêtre
+  rétrécissait ou qu'il y en avait beaucoup, les derniers sortaient de la barre. Désormais, leur largeur est
+  recalculée à chaque redimensionnement, ouverture ou fermeture : le titre se raccourcit, puis seule l'icône
+  du site reste (titre complet au survol). L'onglet actif garde son bouton de fermeture le plus longtemps possible.
+- Au-delà de ce qui tient même réduit à l'icône (une trentaine d'onglets dans une fenêtre étroite), la barre
+  défile comme avant, et l'onglet actif reste toujours visible.
+
 ## 1.4.2 — 19 décembre 2026 : mots de passe
 
 - **Mots de passe : question au premier lancement.** Après l'installation, Rempart demande une seule fois
