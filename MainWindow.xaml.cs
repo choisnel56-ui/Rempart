@@ -114,6 +114,7 @@ public partial class MainWindow : Window
                     await OpenTabAsync(page, isPrivate: false);
                 if (_tabs.Count > 0) SelectTab(_tabs[0]);
             }
+            _ = OfferTabImportAtStartupAsync();
         }
         catch (Exception ex)
         {

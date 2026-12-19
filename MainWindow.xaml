@@ -120,6 +120,7 @@
                                 <MenuItem Header="Nouvel onglet" InputGestureText="Ctrl+T" Click="NewTab_Click"/>
                                 <MenuItem Header="Nouvel onglet privé" InputGestureText="Ctrl+Maj+N" Click="NewPrivateTab_Click"/>
                                 <MenuItem x:Name="ReopenTabItem" Header="Rouvrir l'onglet fermé" InputGestureText="Ctrl+Maj+T" Click="ReopenTab_Click"/>
+                                <MenuItem Header="Importer les onglets de Chrome ou Firefox…" Click="ImportTabs_Click"/>
                                 <Separator/>
                                 <MenuItem x:Name="BookmarksMenu" Header="Favoris" SubmenuOpened="BookmarksMenu_SubmenuOpened">
                                     <MenuItem Header="…"/>
