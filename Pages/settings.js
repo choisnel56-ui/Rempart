@@ -179,8 +179,9 @@ function render() {
       (s.clearDataOnExit ? "effacé à la fermeture de Rempart." : "conservé d'une session à l'autre.");
 
   document.getElementById("importToggles").replaceChildren(
-    toggleRow("offerTabImportAtStartup", "Proposer de reprendre les onglets de Chrome ou Firefox à l'ouverture",
-      "Seulement quand de nouveaux sites y sont ouverts depuis la dernière proposition."));
+    toggleRow("offerTabImportEveryStartup", "Proposer de reprendre les onglets de Chrome ou Firefox à chaque ouverture",
+      "Désactivé : l'import n'est proposé qu'une fois, au premier lancement après l'installation. " +
+      "Activé : il est reproposé quand de nouveaux sites sont ouverts dans Chrome ou Firefox."));
 
   // ── Traduction et mises à jour ──
   document.getElementById("otherToggles").replaceChildren(

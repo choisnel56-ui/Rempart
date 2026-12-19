@@ -2,31 +2,43 @@ using System.Windows;
 
 namespace Rempart;
 
-// Import des onglets ouverts dans Chrome et Firefox : depuis le menu, ou proposé à l'ouverture de Rempart.
+// Import des onglets ouverts dans Chrome et Firefox : proposé une fois au premier lancement après l'installation,
+// puis à la demande (menu, Paramètres), ou à chaque ouverture si l'utilisateur l'a activé dans les Paramètres.
 public partial class MainWindow
 {
     bool _importDialogOpen;
 
     void ImportTabs_Click(object sender, RoutedEventArgs e) => _ = ImportTabsAsync(fromStartup: false);
 
-    /// <summary>À l'ouverture : propose les onglets de Chrome/Firefox s'il y en a de nouveaux depuis la dernière proposition.</summary>
+    /// <summary>
+    /// À l'ouverture : au premier lancement après l'installation, propose les onglets de Chrome/Firefox (une seule fois) ;
+    /// ensuite, seulement si l'option « à chaque ouverture » est activée et que de nouveaux sites y sont ouverts.
+    /// </summary>
     async Task OfferTabImportAtStartupAsync()
     {
-        if (!_settings.OfferTabImportAtStartup) return;
-        await ImportTabsAsync(fromStartup: true);
+        if (!_settings.TabImportFirstRunDone)
+        {
+            _settings.TabImportFirstRunDone = true;
+            _settings.Save();
+            await ImportTabsAsync(fromStartup: true, firstRun: true);
+        }
+        else if (_settings.OfferTabImportEveryStartup)
+        {
+            await ImportTabsAsync(fromStartup: true);
+        }
     }
 
-    async Task ImportTabsAsync(bool fromStartup)
+    async Task ImportTabsAsync(bool fromStartup, bool firstRun = false)
     {
         if (_importDialogOpen || _env is null) return;
         List<TabSource> sources;
         try { sources = await Task.Run(TabImport.FindAll); }
         catch { sources = new(); }
 
-        // À l'ouverture, on ne redemande que si de nouveaux sites sont ouverts depuis la dernière proposition.
+        // À l'ouverture (hors premier lancement), on ne redemande que si de nouveaux sites sont ouverts depuis la dernière proposition.
         var keys = TabImport.SiteKeys(sources);
         var seen = _settings.TabImportSeenSites;
-        if (fromStartup && (sources.Count == 0 || keys.All(seen.Contains))) return;
+        if (fromStartup && (sources.Count == 0 || (!firstRun && keys.All(seen.Contains)))) return;
         if (sources.Count > 0)
         {
             seen.AddRange(keys.Where(k => !seen.Contains(k)));
@@ -46,15 +58,15 @@ public partial class MainWindow
         // Onglets déjà ouverts (y compris les pages de démarrage encore en chargement) : proposés décochés.
         var alreadyOpen = _tabs.Where(t => !t.IsPrivate).Select(t => t.Core?.Source).OfType<string>()
             .Concat(fromStartup ? _settings.StartupPages : Enumerable.Empty<string>());
-        var dialog = new ImportTabsWindow(sources, fromStartup, _settings.OfferTabImportAtStartup, alreadyOpen) { Owner = this };
+        var dialog = new ImportTabsWindow(sources, fromStartup, firstRun, _settings.OfferTabImportEveryStartup, alreadyOpen) { Owner = this };
         bool ok;
         _importDialogOpen = true;
         try { ok = dialog.ShowDialog() == true; }
         finally { _importDialogOpen = false; }
 
-        if (dialog.AskAtStartup is { } ask && ask != _settings.OfferTabImportAtStartup)
+        if (dialog.AskAtStartup is { } ask && ask != _settings.OfferTabImportEveryStartup)
         {
-            _settings.OfferTabImportAtStartup = ask;
+            _settings.OfferTabImportEveryStartup = ask;
             _settings.Save();
         }
         if (ok) await OpenImportedTabsAsync(dialog.Selected);

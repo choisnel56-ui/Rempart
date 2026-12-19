@@ -1,7 +1,10 @@
 # Historique des versions
 
-## 1.4.1 — 19 décembre 2026 : pas d'onglets en double
+## 1.4.1 — 19 décembre 2026 : import proposé à l'installation, sans doublons
 
+- **L'import des onglets n'est plus proposé qu'une fois**, au premier lancement après l'installation de Rempart.
+  Ensuite, il reste disponible dans le menu « … » et dans Paramètres → Démarrage, où l'on peut aussi choisir
+  de le reproposer à chaque ouverture (quand de nouveaux sites sont ouverts dans Chrome ou Firefox).
 - **Import des onglets** : les onglets déjà ouverts dans Rempart (dont les pages de démarrage) sont proposés
   décochés, avec la mention « déjà ouvert dans Rempart » ; un même site ouvert dans Chrome et dans Firefox
   n'est coché qu'une fois (« en double dans la liste »). On peut toujours les cocher à la main.
