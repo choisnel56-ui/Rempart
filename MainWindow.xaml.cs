@@ -114,7 +114,7 @@ public partial class MainWindow : Window
                     await OpenTabAsync(page, isPrivate: false);
                 if (_tabs.Count > 0) SelectTab(_tabs[0]);
             }
-            _ = OfferTabImportAtStartupAsync();
+            _ = RunStartupQuestionsAsync();
         }
         catch (Exception ex)
         {
@@ -290,9 +290,19 @@ public partial class MainWindow : Window
         tab.Core.Profile.IsPasswordAutosaveEnabled = on;
     }
 
-    /// <summary>Ce qu'il faut effacer : tout, ou tout sauf les mots de passe si on les retient.</summary>
+    /// <summary>
+    /// Ce qu'il faut effacer : tout, ou tout sauf les mots de passe si on les retient.
+    /// Attention : dans WebView2, AllProfile est un indicateur à part entière (et non la somme des autres) :
+    /// « AllProfile sans PasswordAutosave » effacerait quand même les mots de passe. On énumère donc chaque type.
+    /// </summary>
     CoreWebView2BrowsingDataKinds KindsToClear() => _settings.RememberPasswords
-        ? CoreWebView2BrowsingDataKinds.AllProfile & ~CoreWebView2BrowsingDataKinds.PasswordAutosave
+        ? CoreWebView2BrowsingDataKinds.AllSite            // cookies, stockage local, IndexedDB, cache des sites…
+          | CoreWebView2BrowsingDataKinds.ServiceWorkers
+          | CoreWebView2BrowsingDataKinds.DiskCache
+          | CoreWebView2BrowsingDataKinds.DownloadHistory
+          | CoreWebView2BrowsingDataKinds.GeneralAutofill
+          | CoreWebView2BrowsingDataKinds.BrowsingHistory
+          | CoreWebView2BrowsingDataKinds.Settings
         : CoreWebView2BrowsingDataKinds.AllProfile;
 
     /// <summary>Vrai seulement si le certificat présenté est exactement celui épinglé pour cet hôte:port.</summary>
