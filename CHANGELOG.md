@@ -1,5 +1,13 @@
 # Historique des versions
 
+## 1.4.1 — 19 décembre 2026 : pas d'onglets en double
+
+- **Import des onglets** : les onglets déjà ouverts dans Rempart (dont les pages de démarrage) sont proposés
+  décochés, avec la mention « déjà ouvert dans Rempart » ; un même site ouvert dans Chrome et dans Firefox
+  n'est coché qu'une fois (« en double dans la liste »). On peut toujours les cocher à la main.
+- Pour reconnaître un onglet déjà ouvert, Rempart ignore le « www. », le « / » final, la partie après « # »
+  et les paramètres de langue ou de suivi (`hl`, `utm_…`, `fbclid`…) ; une vidéo YouTube reste distincte d'une autre.
+
 ## 1.4.0 — 19 décembre 2026 : reprendre ses onglets
 
 ### Importer les onglets de Chrome ou Firefox

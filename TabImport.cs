@@ -40,6 +40,39 @@ public static class TabImport
         return keys;
     }
 
+    /// <summary>
+    /// Clé de comparaison d'une adresse, pour reconnaître un onglet déjà ouvert dans Rempart :
+    /// sans le fragment (#…), sans « / » final, hôte en minuscules et sans « www. ».
+    /// Les paramètres de langue et de suivi (hl, utm_…, fbclid…) sont ignorés, les autres gardés et triés
+    /// (youtube.com/watch?v=… reste distinct d'une vidéo à l'autre). La page d'accueil d'un site (chemin « / »)
+    /// est comparée sans aucun paramètre : facebook.com/?x=1 = facebook.com.
+    /// </summary>
+    public static string? SameTabKey(string? url)
+    {
+        if (url is null || !Uri.TryCreate(url, UriKind.Absolute, out var u) || (u.Scheme != "https" && u.Scheme != "http")) return null;
+        var host = u.Host.ToLowerInvariant();
+        if (host.StartsWith("www.")) host = host[4..];
+        var path = u.AbsolutePath.TrimEnd('/');
+        var query = "";
+        if (path.Length > 0 && u.Query.Length > 1)
+        {
+            var kept = u.Query[1..].Split('&', StringSplitOptions.RemoveEmptyEntries)
+                .Where(p => !IsNoiseParameter(p.Split('=')[0]))
+                .Order(StringComparer.Ordinal).ToList();
+            if (kept.Count > 0) query = "?" + string.Join("&", kept);
+        }
+        return host + (u.IsDefaultPort ? "" : ":" + u.Port) + path + query;
+    }
+
+    static readonly HashSet<string> NoiseParameters = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "hl", "lang", "locale", "ref", "ref_src", "source", "feature", "si", "fbclid", "gclid", "dclid", "msclkid",
+        "igshid", "mc_cid", "mc_eid", "_ga", "checkpoint_src", "should_open_composer", "wp_discovery_redirect",
+    };
+
+    static bool IsNoiseParameter(string name) =>
+        NoiseParameters.Contains(name) || name.StartsWith("utm_", StringComparison.OrdinalIgnoreCase);
+
     static bool IsWebUrl(string url) =>
         url.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || url.StartsWith("http://", StringComparison.OrdinalIgnoreCase);
 
