@@ -178,6 +178,10 @@ function render() {
     : `${state.info.historyCount.toLocaleString("fr-FR")} page(s) — ` +
       (s.clearDataOnExit ? "effacé à la fermeture de Rempart." : "conservé d'une session à l'autre.");
 
+  document.getElementById("importToggles").replaceChildren(
+    toggleRow("offerTabImportAtStartup", "Proposer de reprendre les onglets de Chrome ou Firefox à l'ouverture",
+      "Seulement quand de nouveaux sites y sont ouverts depuis la dernière proposition."));
+
   // ── Traduction et mises à jour ──
   document.getElementById("otherToggles").replaceChildren(
     toggleRow("offerTranslation", "Proposer de traduire en français les pages en anglais",
@@ -199,6 +203,7 @@ document.getElementById("customEngine").addEventListener("submit", e => {
   if (url) set("searchUrl", url, "Moteur de recherche personnalisé enregistré");
 });
 document.getElementById("useOpenTabs").addEventListener("click", () => run("useOpenTabs"));
+document.getElementById("importTabs").addEventListener("click", () => run("importTabs"));
 document.getElementById("clearStartup").addEventListener("click", () => run("clearStartup"));
 document.getElementById("updateBlocklist").addEventListener("click", () => { toast("Téléchargement de la liste…"); run("updateBlocklist"); });
 document.getElementById("clearData").addEventListener("click", () => run("clearData"));

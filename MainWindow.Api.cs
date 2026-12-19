@@ -125,7 +125,7 @@ public partial class MainWindow
             _settings.SearchUrl,
             _settings.HttpsOnly, _settings.BlockTrackers, _settings.BlockYouTubeAds, _settings.SendGpc, _settings.SecureDns,
             _settings.ClearDataOnExit, _settings.KeepHistory, _settings.RememberPasswords,
-            _settings.OfferTranslation, _settings.CheckUpdates,
+            _settings.OfferTranslation, _settings.CheckUpdates, _settings.OfferTabImportAtStartup,
             _settings.StartupPages, _settings.BlockingExceptions, _settings.HttpExceptions,
             PinnedCertificates = _settings.PinnedCertificates.Keys.ToList(),
             SiteZoom = _settings.SiteZoom.Select(kv => new { host = kv.Key, zoom = kv.Value }).ToList(),
@@ -253,6 +253,9 @@ public partial class MainWindow
             case "useOpenTabs":
                 Dispatcher.BeginInvoke(SaveOpenTabsAsStartup);
                 return null;
+            case "importTabs":
+                Dispatcher.BeginInvoke(() => _ = ImportTabsAsync(fromStartup: false));
+                return null;
 
             case "removeHistory":
                 _history.Entries.RemoveAll(h => h.Url == P("url") && h.Time.ToString("o") == P("time"));
@@ -333,6 +336,7 @@ public partial class MainWindow
             case "blockYouTubeAds": _settings.BlockYouTubeAds = on; break;
             case "sendGpc": _settings.SendGpc = on; break;
             case "checkUpdates": _settings.CheckUpdates = on; break;
+            case "offerTabImportAtStartup": _settings.OfferTabImportAtStartup = on; break;
             case "keepHistory":
                 _settings.KeepHistory = on;
                 if (!on) { _history.Clear(); SaveHistory(); }

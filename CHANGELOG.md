@@ -1,5 +1,20 @@
 # Historique des versions
 
+## Prochaine version
+
+### Importer les onglets de Chrome ou Firefox
+- **Menu « … » → Importer les onglets de Chrome ou Firefox…** (aussi dans Paramètres → Démarrage) :
+  liste les onglets ouverts dans Google Chrome et Mozilla Firefox (ou ouverts à leur dernière fermeture),
+  groupés par navigateur, tous cochés ; on décoche ceux qu'on ne veut pas, puis « Ouvrir ».
+- **À l'ouverture de Rempart**, la même fenêtre est proposée quand de nouveaux sites sont ouverts dans
+  Chrome ou Firefox depuis la dernière proposition. Désactivable dans la fenêtre elle-même ou dans
+  Paramètres → Démarrage.
+- Les fichiers de session des deux navigateurs sont lus **en lecture seule, sur ce PC**, même pendant qu'ils
+  sont ouverts ; rien n'est envoyé sur Internet et rien n'est modifié chez eux. Rempart ne garde des sites
+  proposés qu'une empreinte (hachée), jamais les adresses.
+- Seules les adresses sont reprises : les connexions aux sites (cookies) ne suivent pas.
+- Un nouvel onglet vide laissé seul est remplacé par les onglets importés.
+
 ## 1.3.0 — 17 décembre 2026 : plus convivial, plus modifiable
 
 ### Paramètres et apparence

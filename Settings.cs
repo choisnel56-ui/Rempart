@@ -21,6 +21,10 @@ public sealed class Settings
     public string SearchUrl { get; set; } = "https://duckduckgo.com/?q=";
     /// <summary>Pages ouvertes automatiquement au lancement (vide = un nouvel onglet).</summary>
     public List<string> StartupPages { get; set; } = new();
+    /// <summary>À l'ouverture, proposer de reprendre les onglets ouverts dans Chrome ou Firefox.</summary>
+    public bool OfferTabImportAtStartup { get; set; } = true;
+    /// <summary>Empreintes hachées des sites déjà proposés à l'import, pour ne reproposer que s'il y en a de nouveaux.</summary>
+    public List<string> TabImportSeenSites { get; set; } = new();
     /// <summary>Chercher les mises à jour une fois par jour au plus.</summary>
     public bool CheckUpdates { get; set; } = true;
     public DateTime LastUpdateCheck { get; set; } = DateTime.MinValue;
