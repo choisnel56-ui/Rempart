@@ -18,7 +18,7 @@ public sealed class ImportTabsWindow : Window
     public bool? AskAtStartup => _askAtStartup?.IsChecked;
 
     /// <param name="alreadyOpen">Adresses déjà ouvertes dans Rempart : ces onglets sont proposés décochés.</param>
-    public ImportTabsWindow(IReadOnlyList<TabSource> sources, bool fromStartup, bool askAtStartup, IEnumerable<string> alreadyOpen)
+    public ImportTabsWindow(IReadOnlyList<TabSource> sources, bool fromStartup, bool firstRun, bool askAtStartup, IEnumerable<string> alreadyOpen)
     {
         Title = "Rempart — Importer des onglets";
         Width = 620;
@@ -40,6 +40,9 @@ public sealed class ImportTabsWindow : Window
             "Onglets ouverts dans vos autres navigateurs (ou ouverts à leur dernière fermeture). " +
             "Seules les adresses sont reprises : vous devrez peut-être vous reconnecter aux sites. Rien n'est envoyé sur Internet.",
             12.5, new Thickness(0, 4, 0, 0)));
+        if (firstRun)
+            header.Children.Add(Dim("Cette question n'est posée qu'une fois. Vous pourrez importer vos onglets plus tard " +
+                "depuis le menu « … » ou dans Paramètres → Démarrage.", 12.5, new Thickness(0, 6, 0, 0)));
         DockPanel.SetDock(header, Dock.Top);
         root.Children.Add(header);
 
@@ -50,11 +53,11 @@ public sealed class ImportTabsWindow : Window
         {
             _askAtStartup = new CheckBox
             {
-                Content = "Me le proposer à l'ouverture de Rempart",
+                Content = "Me le reproposer à chaque ouverture",
                 IsChecked = askAtStartup,
                 VerticalAlignment = VerticalAlignment.Center,
                 FontSize = 12.5,
-                ToolTip = "Seulement quand de nouveaux sites sont ouverts dans Chrome ou Firefox. L'import reste disponible dans le menu.",
+                ToolTip = "Quand de nouveaux sites sont ouverts dans Chrome ou Firefox. Réglable aussi dans Paramètres → Démarrage.",
             };
             _askAtStartup.SetResourceReference(ForegroundProperty, "FgDim");
             bottom.Children.Add(_askAtStartup);
