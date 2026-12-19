@@ -1,6 +1,6 @@
 # Historique des versions
 
-## Prochaine version
+## 1.4.2 — 19 décembre 2026 : mots de passe
 
 - **Mots de passe : question au premier lancement.** Après l'installation, Rempart demande une seule fois
   « Voulez-vous que Rempart retienne vos mots de passe ? ». Rien n'est enregistré sans un « Oui » ;
