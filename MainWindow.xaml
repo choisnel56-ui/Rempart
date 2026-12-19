@@ -15,12 +15,27 @@
         </Grid.RowDefinitions>
 
         <!-- Barre d'onglets -->
-        <ScrollViewer x:Name="TabBar" Grid.Row="0" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
-            <StackPanel x:Name="TabStrip" Orientation="Horizontal" Margin="8,6,8,0">
-                <Button x:Name="NewTabButton" Style="{StaticResource IconButton}" Content="&#xE710;"
-                        Margin="4,0,0,0" ToolTip="Nouvel onglet (Ctrl+T)" Click="NewTab_Click"/>
-            </StackPanel>
-        </ScrollViewer>
+        <!-- Les flèches n'apparaissent que si les onglets ne tiennent pas tous, même réduits à l'icône. -->
+        <Grid x:Name="TabRow" Grid.Row="0" Margin="8,6,8,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Button x:Name="TabsLeftButton" Grid.Column="0" Style="{StaticResource IconButton}" Content="&#xE76B;"
+                    Width="26" FontSize="11" VerticalAlignment="Center" Margin="0,0,2,0" Visibility="Collapsed"
+                    ToolTip="Onglets précédents" Click="TabsLeft_Click"/>
+            <ScrollViewer x:Name="TabBar" Grid.Column="1" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                <StackPanel x:Name="TabStrip" Orientation="Horizontal"/>
+            </ScrollViewer>
+            <Button x:Name="TabsRightButton" Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE76C;"
+                    Width="26" FontSize="11" VerticalAlignment="Center" Margin="2,0,0,0" Visibility="Collapsed"
+                    ToolTip="Onglets suivants" Click="TabsRight_Click"/>
+            <Button x:Name="NewTabButton" Grid.Column="3" Style="{StaticResource IconButton}" Content="&#xE710;"
+                    Margin="4,0,0,0" VerticalAlignment="Center" ToolTip="Nouvel onglet (Ctrl+T)" Click="NewTab_Click"/>
+        </Grid>
 
         <!-- Barre d'outils -->
         <Border x:Name="ToolBar" Grid.Row="1" Background="{DynamicResource BgBar}" Padding="6,5">

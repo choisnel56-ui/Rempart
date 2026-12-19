@@ -2,7 +2,7 @@
 ; Compiler : publier d'abord (voir build-installer.ps1), puis ISCC.exe Rempart.iss
 
 #define AppName "Rempart"
-#define AppVersion "1.4.3"
+#define AppVersion "1.4.4"
 #define AppExe "Rempart.exe"
 #define PublishDir "..\publish"
 

@@ -1,5 +1,12 @@
 # Historique des versions
 
+## 1.4.4 — 19 décembre 2026 : flèches de défilement des onglets
+
+- **Flèches ‹ et › de part et d'autre de la barre d'onglets**, quand les onglets ne tiennent plus tous même réduits
+  à l'icône. Chaque clic fait défiler de 4 onglets ; la flèche du côté où l'on est déjà au bout est grisée.
+  La molette de la souris sur la barre d'onglets la fait aussi défiler.
+- **Le bouton « + » (nouvel onglet) reste toujours visible** à droite des onglets, au lieu de sortir de la barre avec eux.
+
 ## 1.4.3 — 19 décembre 2026 : tous les onglets visibles
 
 - **Les onglets se partagent la largeur de la fenêtre.** Ils faisaient toujours 220 pixels : quand la fenêtre
