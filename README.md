@@ -25,6 +25,7 @@ Navigateur web pour Windows, axé sur la vie privée et la sécurité. Il s'appu
   boutons de la barre d'outils, moteur de recherche (DuckDuckGo, Qwant, Startpage, Brave, Ecosia… ou un autre).
 - **Zoom** (Ctrl + molette, Ctrl +/−/0), retenu pour chaque site.
 - **Onglets** : rouvrir l'onglet fermé (Ctrl+Maj+T), déplacer les onglets en les glissant, menu clic droit.
+- **Import des onglets de Chrome et Firefox** : depuis le menu, ou proposé à l'ouverture quand de nouveaux sites y sont ouverts. Lu sur le PC, rien n'est envoyé.
 - **Historique** (Ctrl+H) : jamais pour les onglets privés, effacé à la fermeture si l'option est active.
 - **Bouclier détaillé** : liste de ce qui a été bloqué sur la page, et blocage désactivable site par site.
 - Outils de développement.
@@ -41,7 +42,7 @@ Le détail de chaque version est dans [CHANGELOG.md](CHANGELOG.md).
 1. Téléchargez `Rempart-Installation-x.y.z.exe` dans la page **Releases** du dépôt.
 2. Vérifiez si vous le souhaitez son empreinte SHA-256, indiquée dans la release :
    ```powershell
-   Get-FileHash .\Rempart-Installation-1.3.0.exe -Algorithm SHA256
+   Get-FileHash .\Rempart-Installation-1.4.0.exe -Algorithm SHA256
    ```
 3. Lancez l'installateur. Il contient sa propre version de .NET : il n'y a rien d'autre à installer. Il n'est pas signé numériquement, donc Windows SmartScreen peut afficher un avertissement.
 

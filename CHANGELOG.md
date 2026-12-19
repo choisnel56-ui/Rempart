@@ -1,6 +1,6 @@
 # Historique des versions
 
-## Prochaine version
+## 1.4.0 — 19 décembre 2026 : reprendre ses onglets
 
 ### Importer les onglets de Chrome ou Firefox
 - **Menu « … » → Importer les onglets de Chrome ou Firefox…** (aussi dans Paramètres → Démarrage) :
