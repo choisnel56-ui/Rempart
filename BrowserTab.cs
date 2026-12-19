@@ -41,6 +41,11 @@ public sealed class BrowserTab
     readonly TextBlock _title;
     readonly Image _favicon;
     readonly TextBlock _fallbackIcon;
+    readonly Grid _iconHost;
+
+    /// <summary>Largeur d'un onglet quand il y a de la place, et la plus petite : juste l'icône.</summary>
+    public const double MaxHeaderWidth = 220, MinHeaderWidth = 30;
+    double _width = MaxHeaderWidth;
 
     public BrowserTab(bool isPrivate, Style iconButtonStyle)
     {
@@ -83,10 +88,10 @@ public sealed class BrowserTab
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var iconHost = new Grid { VerticalAlignment = VerticalAlignment.Center };
-        iconHost.Children.Add(_fallbackIcon);
-        iconHost.Children.Add(_favicon);
-        grid.Children.Add(iconHost);
+        _iconHost = new Grid { VerticalAlignment = VerticalAlignment.Center };
+        _iconHost.Children.Add(_fallbackIcon);
+        _iconHost.Children.Add(_favicon);
+        grid.Children.Add(_iconHost);
         Grid.SetColumn(_title, 1);
         grid.Children.Add(_title);
         Grid.SetColumn(CloseButton, 2);
@@ -95,7 +100,7 @@ public sealed class BrowserTab
         Header = new Border
         {
             Child = grid,
-            Width = 220,
+            Width = MaxHeaderWidth,
             Height = 34,
             CornerRadius = new CornerRadius(8, 8, 0, 0),
             Padding = new Thickness(10, 0, 4, 0),
@@ -130,6 +135,43 @@ public sealed class BrowserTab
         else if (IsPrivate) Header.SetResourceReference(Border.BackgroundProperty, "TabInactivePrivate");
         else Header.Background = Brushes.Transparent;
         View.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+        ApplyWidth();
+    }
+
+    /// <summary>Largeur de l'en-tête, calculée pour que tous les onglets tiennent dans la barre.</summary>
+    public void SetWidth(double width)
+    {
+        if (width == _width) return;
+        _width = width;
+        ApplyWidth();
+    }
+
+    // Plus l'onglet est étroit, moins il montre : d'abord le bouton fermer des onglets inactifs
+    // disparaît, puis le titre ; tout petit, l'onglet actif ne garde que son bouton fermer.
+    void ApplyWidth()
+    {
+        double w = _width;
+        Header.Width = w;
+        bool showClose = IsActive ? w >= 40 : w >= 96;
+        bool showTitle = w >= (showClose ? 100 : 64); // un titre de quelques lettres ne sert à rien
+        bool showIcon = !(showClose && !showTitle && w < 52);
+        _title.Visibility = showTitle ? Visibility.Visible : Visibility.Collapsed;
+        CloseButton.Visibility = showClose ? Visibility.Visible : Visibility.Collapsed;
+        _iconHost.Visibility = showIcon ? Visibility.Visible : Visibility.Collapsed;
+
+        var iconGap = new Thickness(0, 0, showTitle ? 8 : 0, 0);
+        _favicon.Margin = iconGap;
+        _fallbackIcon.Margin = iconGap;
+        CloseButton.Margin = new Thickness(showTitle ? 6 : 0, 0, 0, 0);
+
+        if (showTitle) Header.Padding = new Thickness(10, 0, 4, 0);
+        else
+        {
+            // Sans titre : on centre ce qui reste.
+            double content = (showIcon ? 16 : 0) + (showClose ? CloseButton.Width : 0);
+            double left = Math.Max(2, Math.Floor((w - content) / 2));
+            Header.Padding = new Thickness(left, 0, 0, 0);
+        }
     }
 
     /// <summary>Après un changement de thème : fond affiché pendant le chargement des pages.</summary>

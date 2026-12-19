@@ -62,6 +62,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         InitLook();
+        TabBar.SizeChanged += (_, _) => LayoutTabs();
         Loaded += async (_, _) => await InitAsync();
         Closing += OnClosing;
     }
@@ -141,6 +142,7 @@ public partial class MainWindow : Window
         TabStrip.Children.Insert(at, tab.Header);
         WebHost.Children.Add(tab.View);
         _tabs.Insert(at, tab);
+        LayoutTabs();
         SelectTab(tab);
         if (at == _tabs.Count - 1) TabBar.ScrollToRightEnd();
 
@@ -197,7 +199,24 @@ public partial class MainWindow : Window
         TabStrip.Children.Remove(tab.Header);
         WebHost.Children.Remove(tab.View);
         tab.View.Dispose();
+        LayoutTabs();
         if (tab == _active) SelectTab(_tabs[Math.Min(index, _tabs.Count - 1)]);
+    }
+
+    /// <summary>
+    /// Partage la largeur de la barre entre les onglets, pour qu'ils soient tous visibles
+    /// quelle que soit la taille de la fenêtre (220 pixels chacun au plus, l'icône seule au moins).
+    /// </summary>
+    void LayoutTabs()
+    {
+        if (_tabs.Count == 0 || TabBar.ActualWidth <= 0) return;
+        double plus = (NewTabButton.ActualWidth > 0 ? NewTabButton.ActualWidth : NewTabButton.Width)
+                      + NewTabButton.Margin.Left + NewTabButton.Margin.Right;
+        double room = TabBar.ActualWidth - TabStrip.Margin.Left - TabStrip.Margin.Right - plus - 2;
+        double each = Math.Floor(room / _tabs.Count) - 2; // 2 = écart entre deux onglets
+        double width = Math.Clamp(each, BrowserTab.MinHeaderWidth, BrowserTab.MaxHeaderWidth);
+        foreach (var t in _tabs) t.SetWidth(width);
+        _active?.Header.BringIntoView();
     }
 
     void CycleTab(int delta)
