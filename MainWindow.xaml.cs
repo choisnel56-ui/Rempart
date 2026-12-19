@@ -62,7 +62,14 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         InitLook();
-        TabBar.SizeChanged += (_, _) => LayoutTabs();
+        TabRow.SizeChanged += (_, _) => LayoutTabs();
+        TabBar.ScrollChanged += (_, _) => UpdateTabArrows();
+        TabBar.PreviewMouseWheel += (_, e) =>
+        {
+            if (TabBar.ScrollableWidth <= 0) return;
+            ScrollTabs(e.Delta > 0 ? -2 : 2);
+            e.Handled = true;
+        };
         Loaded += async (_, _) => await InitAsync();
         Closing += OnClosing;
     }
@@ -209,15 +216,40 @@ public partial class MainWindow : Window
     /// </summary>
     void LayoutTabs()
     {
-        if (_tabs.Count == 0 || TabBar.ActualWidth <= 0) return;
-        double plus = (NewTabButton.ActualWidth > 0 ? NewTabButton.ActualWidth : NewTabButton.Width)
-                      + NewTabButton.Margin.Left + NewTabButton.Margin.Right;
-        double room = TabBar.ActualWidth - TabStrip.Margin.Left - TabStrip.Margin.Right - plus - 2;
+        if (_tabs.Count == 0 || TabRow.ActualWidth <= 0) return;
+        static double Outer(FrameworkElement b) => b.Width + b.Margin.Left + b.Margin.Right;
+        double room = TabRow.ActualWidth - Outer(NewTabButton) - 2;
         double each = Math.Floor(room / _tabs.Count) - 2; // 2 = écart entre deux onglets
+        bool overflow = each < BrowserTab.MinHeaderWidth;
+        if (overflow) room -= Outer(TabsLeftButton) + Outer(TabsRightButton);
         double width = Math.Clamp(each, BrowserTab.MinHeaderWidth, BrowserTab.MaxHeaderWidth);
         foreach (var t in _tabs) t.SetWidth(width);
+        TabBar.MaxWidth = Math.Max(0, room);
+        var arrows = overflow ? Visibility.Visible : Visibility.Collapsed;
+        TabsLeftButton.Visibility = arrows;
+        TabsRightButton.Visibility = arrows;
         _active?.Header.BringIntoView();
+        UpdateTabArrows();
     }
+
+    /// <summary>Flèches grisées quand on est déjà au bout de la barre.</summary>
+    void UpdateTabArrows()
+    {
+        TabsLeftButton.IsEnabled = TabBar.HorizontalOffset > 0.5;
+        TabsRightButton.IsEnabled = TabBar.HorizontalOffset < TabBar.ScrollableWidth - 0.5;
+        TabsLeftButton.Opacity = TabsLeftButton.IsEnabled ? 1 : 0.35;
+        TabsRightButton.Opacity = TabsRightButton.IsEnabled ? 1 : 0.35;
+    }
+
+    /// <summary>Fait défiler la barre d'onglets d'un nombre d'onglets (négatif : vers la gauche).</summary>
+    void ScrollTabs(int count)
+    {
+        double step = (_tabs.Count > 0 ? _tabs[0].Header.ActualWidth : BrowserTab.MinHeaderWidth) + 2;
+        TabBar.ScrollToHorizontalOffset(Math.Clamp(TabBar.HorizontalOffset + count * step, 0, TabBar.ScrollableWidth));
+    }
+
+    void TabsLeft_Click(object sender, RoutedEventArgs e) => ScrollTabs(-4);
+    void TabsRight_Click(object sender, RoutedEventArgs e) => ScrollTabs(4);
 
     void CycleTab(int delta)
     {
@@ -614,7 +646,7 @@ public partial class MainWindow : Window
         if (on)
         {
             _stateBeforeFullScreen = WindowState;
-            TabBar.Visibility = Visibility.Collapsed;
+            TabRow.Visibility = Visibility.Collapsed;
             ToolBar.Visibility = Visibility.Collapsed;
             WindowStyle = WindowStyle.None;
             WindowState = WindowState.Normal; // nécessaire pour recouvrir la barre des tâches
@@ -622,7 +654,7 @@ public partial class MainWindow : Window
         }
         else
         {
-            TabBar.Visibility = Visibility.Visible;
+            TabRow.Visibility = Visibility.Visible;
             ToolBar.Visibility = Visibility.Visible;
             WindowStyle = WindowStyle.SingleBorderWindow;
             WindowState = _stateBeforeFullScreen;
