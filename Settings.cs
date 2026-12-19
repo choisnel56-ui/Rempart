@@ -13,6 +13,8 @@ public sealed class Settings
     public bool ClearDataOnExit { get; set; } = true;
     /// <summary>Retenir et préremplir les mots de passe (conservés même quand le reste est effacé).</summary>
     public bool RememberPasswords { get; set; } = false;
+    /// <summary>La question « Retenir les mots de passe ? » a déjà été posée (une seule fois, au premier lancement).</summary>
+    public bool PasswordQuestionAsked { get; set; } = false;
     /// <summary>Proposer de traduire en français les pages en anglais (Google Traduction, sur demande).</summary>
     public bool OfferTranslation { get; set; } = true;
     /// <summary>Certificats non reconnus acceptés malgré tout, "hôte:port" -> empreinte SHA-256 exacte.</summary>

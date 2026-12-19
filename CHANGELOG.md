@@ -1,5 +1,14 @@
 # Historique des versions
 
+## 1.4.2 — 19 décembre 2026 : mots de passe
+
+- **Mots de passe : question au premier lancement.** Après l'installation, Rempart demande une seule fois
+  « Voulez-vous que Rempart retienne vos mots de passe ? ». Rien n'est enregistré sans un « Oui » ;
+  on peut changer d'avis dans Paramètres → Données. La question n'est pas posée si l'option est déjà activée.
+- **Correction : les mots de passe retenus étaient effacés à la fermeture.** Avec « Effacer les données à la
+  fermeture » (activé par défaut), l'effacement supprimait aussi les mots de passe enregistrés, malgré l'option
+  « Retenir les mots de passe ». Ils sont désormais conservés (défaut présent depuis la 1.3.0).
+
 ## 1.4.1 — 19 décembre 2026 : import proposé à l'installation, sans doublons
 
 - **L'import des onglets n'est plus proposé qu'une fois**, au premier lancement après l'installation de Rempart.
