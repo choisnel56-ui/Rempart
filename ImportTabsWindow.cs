@@ -17,7 +17,8 @@ public sealed class ImportTabsWindow : Window
     /// <summary>État de la case « Me le proposer à chaque ouverture » (null si elle n'est pas affichée).</summary>
     public bool? AskAtStartup => _askAtStartup?.IsChecked;
 
-    public ImportTabsWindow(IReadOnlyList<TabSource> sources, bool fromStartup, bool askAtStartup)
+    /// <param name="alreadyOpen">Adresses déjà ouvertes dans Rempart : ces onglets sont proposés décochés.</param>
+    public ImportTabsWindow(IReadOnlyList<TabSource> sources, bool fromStartup, bool askAtStartup, IEnumerable<string> alreadyOpen)
     {
         Title = "Rempart — Importer des onglets";
         Width = 620;
@@ -76,6 +77,8 @@ public sealed class ImportTabsWindow : Window
 
         // ── Liste des onglets, par navigateur ──
         var list = new StackPanel();
+        var open = alreadyOpen.Select(TabImport.SameTabKey).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var listed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var source in sources)
         {
             var group = new CheckBox { IsChecked = true, Margin = new Thickness(0, list.Children.Count == 0 ? 0 : 14, 0, 4), IsThreeState = false };
@@ -85,11 +88,30 @@ public sealed class ImportTabsWindow : Window
             var boxes = new List<CheckBox>();
             foreach (var tab in source.Tabs)
             {
+                // Déjà ouvert dans Rempart, ou déjà dans la liste (ouvert dans les deux navigateurs) : décoché d'office.
+                var key = TabImport.SameTabKey(tab.Url);
+                string? note = key is null ? null
+                    : open.Contains(key) ? "déjà ouvert dans Rempart"
+                    : !listed.Add(key) ? "en double dans la liste" : null;
+
+                var title = new DockPanel();
+                if (note is not null)
+                {
+                    var badge = Dim(note, 11, new Thickness(8, 0, 0, 0));
+                    badge.TextWrapping = TextWrapping.NoWrap;
+                    badge.FontStyle = FontStyles.Italic;
+                    DockPanel.SetDock(badge, Dock.Right);
+                    title.Children.Add(badge);
+                }
+                title.Children.Add(new TextBlock { Text = tab.Title, FontSize = 12.5, TextTrimming = TextTrimming.CharacterEllipsis });
+                var address = Dim(tab.Url, 11, new Thickness(0));
+                address.TextWrapping = TextWrapping.NoWrap;
+                address.TextTrimming = TextTrimming.CharacterEllipsis;
                 var label = new StackPanel();
-                label.Children.Add(new TextBlock { Text = tab.Title, FontSize = 12.5, TextTrimming = TextTrimming.CharacterEllipsis });
-                label.Children.Add(Dim(tab.Url, 11, new Thickness(0)));
-                ((TextBlock)label.Children[1]).TextTrimming = TextTrimming.CharacterEllipsis;
-                var box = new CheckBox { Content = label, IsChecked = true, Margin = new Thickness(22, 3, 0, 3), ToolTip = tab.Url };
+                label.Children.Add(title);
+                label.Children.Add(address);
+                var box = new CheckBox { Content = label, IsChecked = note is null, Margin = new Thickness(22, 3, 0, 3), ToolTip = tab.Url };
+                if (note is not null) label.Opacity = 0.7;
                 box.SetResourceReference(ForegroundProperty, "Fg");
                 box.Checked += (_, _) => Refresh(group, boxes);
                 box.Unchecked += (_, _) => Refresh(group, boxes);
@@ -98,6 +120,7 @@ public sealed class ImportTabsWindow : Window
                 list.Children.Add(box);
             }
             group.SetResourceReference(ForegroundProperty, "Fg");
+            Refresh(group, boxes);
             group.Click += (_, _) =>
             {
                 bool on = group.IsChecked == true;

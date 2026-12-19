@@ -43,7 +43,10 @@ public partial class MainWindow
             return;
         }
 
-        var dialog = new ImportTabsWindow(sources, fromStartup, _settings.OfferTabImportAtStartup) { Owner = this };
+        // Onglets déjà ouverts (y compris les pages de démarrage encore en chargement) : proposés décochés.
+        var alreadyOpen = _tabs.Where(t => !t.IsPrivate).Select(t => t.Core?.Source).OfType<string>()
+            .Concat(fromStartup ? _settings.StartupPages : Enumerable.Empty<string>());
+        var dialog = new ImportTabsWindow(sources, fromStartup, _settings.OfferTabImportAtStartup, alreadyOpen) { Owner = this };
         bool ok;
         _importDialogOpen = true;
         try { ok = dialog.ShowDialog() == true; }
